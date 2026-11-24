@@ -12250,3 +12250,9 @@ Two things worth keeping:
   after three denied probes. The Mac rejoining IoT is a laptop-side fault no
   scheduled run can fix; the push notification is the only remedy available
   unattended.
+
+04:05 retry, same night: identical readings (`en0 192.168.11.247`, far gateway
+open, Mini 22/8001/8004 timed out), so all three scheduled attempts failed on
+the SSID and no enrich work ran on 2026-11-24. Push notification sent; mobile
+push did not deliver because Remote Control was inactive, so the desktop
+notification and this entry are the record.
