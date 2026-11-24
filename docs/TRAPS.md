@@ -12226,3 +12226,27 @@ tolerance from the entry above. Until then the morning task should treat
 `pending` on an order that already carries the question as "still waiting",
 not as news. Duplicate lines left in place; they are notes, and the task
 writes notes only through `returns.py`.
+
+## The overnight enrich run died on the IoT SSID, and the journal could not say so (2026-11-24)
+
+03:05 scheduled run: the very first `itq` call (`run_gap_check.py`) died with
+`scp: Connection closed`. `lrd_reach.py` read `en0 192.168.11.247` — the
+MacBook had auto-joined the LRD **IoT** SSID — far gateway `192.168.50.1:443`
+open, Mini 22/8001/5900 all timed out, both WireGuard clients `(Disconnected)`.
+IoT → Servers is Block All, so this is the 2026-10-13 known issue, not a Mini
+fault and not the SLN-tunnel case of 2026-11-01. `lrd_reach.py`'s verdict was
+correct this time ("join the trusted SSID").
+
+Two things worth keeping:
+
+- **Nothing on the Mini records that this night happened.** `journal.py` runs
+  on the Mini, so a laptop-side network fault erases the run exactly as the
+  2026-09-04 tunnel-drop entry describes. The 03:00 and 04:00 retries fail the
+  same way while the SSID is wrong, so the gap check tomorrow reads as a
+  night nobody tried. This entry and the chat report are the only trace.
+- **The gate denies every network probe** (`ping`, `nc`, `ifconfig`), so the
+  one sanctioned instrument for a dead `itq` is
+  `python3 ~/code/shop-inventory/scripts/lrd_reach.py` — run it first, not
+  after three denied probes. The Mac rejoining IoT is a laptop-side fault no
+  scheduled run can fix; the push notification is the only remedy available
+  unattended.
