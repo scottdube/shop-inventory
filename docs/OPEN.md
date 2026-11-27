@@ -2770,6 +2770,33 @@ https://rclone.org/drive/#making-your-own-client-id, then on the Mini
 `rclone config reconnect gdrive:`, then `launchctl kickstart
 gui/501/com.inventree.backup` and read the gdrive line.
 
+**2026-11-27: the Drive leg FAILED again (5400 s timeout), silently.** The
+verdict read `OK  2026-11-27_0317  off-site: NAS` (NAS copied in 303 s), so no
+mail went out, by design (a single dead leg raises none). Found only because
+the archive was missing from Drive during the SLN NAS space check.
+
+What `rclone.log` shows for 03:17–04:47: each attempt sends the whole
+945.6 MiB in about 4 min, then **sits at 100% at a few B/s for about 4 min**
+(the finalize call never returns), and the whole file starts over. That
+happened about 11 times; the transferred total reached 10.56 GiB for a
+0.92 GiB file. Separately, at 03:52 two attempts died on `dial tcp: lookup
+www.googleapis.com: no such host`, a DNS blip at LRD.
+
+It has been degrading for two weeks. Drive-leg durations from `backup.log`:
+
+| Night (0317) | 11-13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | 26 | 27 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| gdrive s | 1646 | 224 | 2126 | 690 | 3564 | 225 | 5004 | 1163 | 4044 | 3561 | 3568 | 1645 | 1647 | 3087 | FAIL 5400 |
+
+A clean upload takes about 225 s; every longer night is that plus repeated
+stall-and-restart cycles. 11-19 came within 400 s of the timeout.
+
+**Cause of the 100% stall: not established.** It fits the shared-client_id
+throttling measured 11-09, but nothing here proves it. The own-client_id fix
+above is still the next step, and it still needs Scott's Google account.
+**11-27's archive is on the NAS and the local disk only;** Drive has every
+night up to and including 11-26.
+
 ### 3. The NAS leg — keychain hypothesis FALSIFIED twice 2026-11-09; move it to rclone smb
 
 Morning: the prescribed gui/501 test showed the login keychain unlocked and
