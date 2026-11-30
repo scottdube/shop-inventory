@@ -47,6 +47,15 @@ ITEMS = [
         keywords="magnet magnets neodymium rare earth NdFeB cylinder rod 10x10 3/8 inch",
         asin="B09Z25GD1T", pack=20, price="15.88",
     ),
+    # Added after Scott found the box (2026-11-30): he had not recalled them.
+    dict(
+        name="Magnet, neodymium pot, rectangular 60 x 13.5 x 5 mm, countersunk, with screws",
+        description=("orig: LOVIMAG Neodymium Rectangular Pot Magnets-80lbs Pulling Force-"
+                     "60x13.5x5mm 10 Packs with Countersunk Hole and Matching Screws"),
+        keywords=("magnet magnets neodymium rare earth pot magnet channel cup rectangular bar "
+                  "countersunk mounting 60x13.5x5 80 lb LOVIMAG"),
+        asin="B07T4NX3NC", pack=10, price="18.99",
+    ),
 ]
 
 amazon = Company.objects.get(pk=9)
