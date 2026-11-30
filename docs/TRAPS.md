@@ -12256,3 +12256,26 @@ open, Mini 22/8001/8004 timed out), so all three scheduled attempts failed on
 the SSID and no enrich work ran on 2026-11-24. Push notification sent; mobile
 push did not deliver because Remote Control was inactive, so the desktop
 notification and this entry are the record.
+
+## Queue C cannot see a cancellation that lands after import (2026-11-30)
+
+PO-0308 (113-5329863-8347402) and PO-0309 (113-2307666-8959422), the two
+GC9A01 round-display orders of 2026-11-25 (203 displays), were cancelled at
+Amazon on 2026-11-27 (`order-update@amazon.com` "N items cancelled
+successfully", 17:33Z/17:53Z). **Six daytime sweeps after that read both order
+numbers and passed them as "already imported"**; the 2026-11-30 02:05 run
+caught it only because the order-history page prints `Cancelled` beside them.
+
+Cause: the sweep's idempotency test is `po_check` = "a PO with this
+`supplier_reference` exists". It answers "did we import it?", never "is it
+still live?", so any status change after import (cancel, refund before ship)
+is invisible to queue C. The `amazon-refund-watch` task handles **returns**
+mail; a **cancellation** mail is a different subject line and was not acted on.
+
+Consequence if missed: the PO ages to OVERDUE and `receive_po.py` would
+happily book 203 displays that are not coming. Queued as
+`amazon-cancelled-po-0308-0309`; same shape as the still-open
+`amazon-cancelled-po-0276`. The sweep does not cancel POs on its own (section
+3: leave every PO PLACED), so the fix is either a standing rule from Scott or
+having the sweep treat "items cancelled successfully" mail for an imported
+order as a decision, not as noise.
