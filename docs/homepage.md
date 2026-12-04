@@ -7,6 +7,7 @@ nothing else.
 | | |
 |---|---|
 | use it | **`http://inventory.internal/apps`** (also `192.168.50.10/apps`) |
+| from BinScan | **Apps** pill in the header, beside **?** (full `http://` link). Added 2026-12-03 because typing the address on Scott's iPhone failed while BinScan opened; cause not pinned down (DNS was ruled out: every LRD resolver, IoT included, answers 192.168.50.10, the same address and port as BinScan). |
 | inside InvenTree | dashboard widget **Shop Apps** (shopstatus plugin): links plus "live status →" |
 | source | `homepage/index.html`, `homepage/Caddyfile` |
 | deploy | `homepage/deploy.sh`: validates the Caddyfile on the Mini, backs up the live one (`~/.inventree/Caddyfile.bak-<stamp>`), copies, reloads Caddy, prints md5 of served vs local |

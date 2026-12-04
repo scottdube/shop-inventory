@@ -2902,6 +2902,12 @@ body.hints-on .hint{display:revert}
   font-weight:800;border-radius:999px;background:var(--surface-2);
   color:var(--mut);border:1px solid var(--line)}
 .hintbtn.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+/* The way to every other add-on (inventory.internal/apps). A full http:// link:
+   typing that address on the iPhone failed (2026-12-03, cause not pinned down),
+   while BinScan itself opens, so the phone gets there from here. */
+.appslink{padding:3px 9px;font-size:12px;font-weight:800;border-radius:999px;
+  background:var(--surface-2);color:var(--mut);border:1px solid var(--line);
+  text-decoration:none;align-self:center}
 /* Help that tells you what to DO. The first version of this was design
    rationale scattered through the screen -- why the count box is blank, why a
    photograph is not proof -- which is worth keeping but is not what someone
@@ -2964,6 +2970,7 @@ img#prev{height:58px;width:auto;max-width:34%;object-fit:cover;
   </svg>
   <h1>Bin<span>Scan</span></h1>
   <button class=hintbtn id=hintbtn title="how this works">?</button>
+  <a class=appslink href="http://inventory.internal/apps/" title="all shop apps, with live status">Apps</a>
   <span class=hdrright>
     <button class=sitebtn id=sitebtn title="tap to switch site"></button>
     <span class=where id=whereat></span>
