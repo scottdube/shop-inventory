@@ -12279,3 +12279,21 @@ happily book 203 displays that are not coming. Queued as
 3: leave every PO PLACED), so the fix is either a standing rule from Scott or
 having the sweep treat "items cancelled successfully" mail for an imported
 order as a decision, not as noise.
+
+## A long-running ORM process keeps the old schema after an upgrade (2026-12-03)
+
+The shop status page (`com.shopstatus`, `:8003`, `ROOT/scripts/status_app.py`)
+answered **500 `no such column: stock_stockitem.notes`** for weeks. It had been
+running since **2026-09-13**, before the 1.6 upgrade moved notes into the Note
+model and dropped that column; the process still held 1.5.8's models in memory.
+The script never mentions `notes` itself. The handler turns every exception into
+a one-line 500 body and logs nothing, so its `status.err.log` stopped at
+2026-09-13 and looked healthy. Fix was `launchctl kickstart -k
+gui/$(id -u)/com.shopstatus`, nothing else.
+
+**After any InvenTree upgrade, restart every process that imports the ORM**, not
+just `com.inventree.server` and `.worker`: `com.shopstatus` is the one that was
+missed. Check for others with
+`lsof -nP -iTCP -sTCP:LISTEN` and `ps -o lstart= -p <pid>`: a start time older
+than the upgrade is the tell. BinScan and the orb feed talk to the REST API, so
+they are not exposed to this.

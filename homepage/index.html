@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shop Apps</title>
+<!--
+  Homepage for everything that hangs off InvenTree on the LRD Mini.
+  Served by Caddy at http://inventory.internal/apps (also mini.internal/apps,
+  192.168.50.10/apps). Source of truth: shop-inventory/homepage/index.html;
+  deploy and probe routes in shop-inventory/docs/homepage.md.
+
+  Every lamp is a same-origin GET through Caddy's /apps/probe/<name> routes,
+  so a lamp is a real HTTP status, not a guess. Green = 2xx/3xx,
+  red = anything else or no answer in 6 s. Normal is uniform; only a
+  fault stands out.
+-->
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--ink:#18202c;--dim:#667085;--rule:#e2e6ec;
+  --ok:#2f8a55;--bad:#c2410c;--wait:#a0a8b6;--accent:#2c5aa0}
+@media(prefers-color-scheme:dark){:root{--bg:#0f141d;--card:#171f2b;--ink:#e2e8f2;
+  --dim:#8f9bb0;--rule:#253043;--ok:#5cc489;--bad:#f08a4b;--wait:#5b667a;--accent:#7fa8ea}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.45 ui-sans-serif,system-ui,-apple-system,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:1.6rem 1rem 3rem}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+h1{font-size:1.45rem;margin:0}
+#summary{color:var(--dim);font-size:.9rem}
+#summary.bad{color:var(--bad);font-weight:600}
+h2{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);
+  margin:1.8rem 0 .5rem;font-weight:600}
+.list{background:var(--card);border:1px solid var(--rule);border-radius:10px;overflow:hidden}
+a.app{display:grid;grid-template-columns:14px 1fr auto;gap:.15rem .8rem;align-items:center;
+  padding:.85rem 1rem;color:inherit;text-decoration:none;border-top:1px solid var(--rule)}
+a.app:first-child{border-top:0}
+a.app:hover{background:color-mix(in srgb,var(--accent) 7%,transparent)}
+.lamp{width:11px;height:11px;border-radius:50%;background:var(--wait);grid-row:1/3}
+.lamp.ok{background:var(--ok)}
+.lamp.bad{background:var(--bad);box-shadow:0 0 0 3px color-mix(in srgb,var(--bad) 25%,transparent)}
+.name{font-weight:600}
+.what{color:var(--dim);font-size:.88rem;grid-column:2}
+.addr{color:var(--dim);font:.8rem ui-monospace,SFMono-Regular,Menlo,monospace;
+  grid-row:1/3;grid-column:3;text-align:right}
+.code{display:block;font-size:.75rem}
+a.app.down .code{color:var(--bad);font-weight:600}
+footer{margin-top:2rem;color:var(--dim);font-size:.8rem}
+@media(max-width:520px){.addr{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Shop Apps</h1>
+  <span id="summary">checking…</span>
+</header>
+
+<h2>Inventory</h2>
+<div class="list">
+  <a class="app" href="http://inventory.internal/web/" data-probe="/api/">
+    <span class="lamp"></span><span class="name">InvenTree</span>
+    <span class="what">Parts, stock, locations, purchase orders. The dashboard holds the instrument panel.</span>
+    <span class="addr">inventory.internal<span class="code"></span></span></a>
+  <a class="app" href="http://binscan.internal/" data-probe="/apps/probe/binscan">
+    <span class="lamp"></span><span class="name">BinScan</span>
+    <span class="what">Walk a drawer from the phone: see what's filed, file it, count it.</span>
+    <span class="addr">binscan.internal<span class="code"></span></span></a>
+  <a class="app" href="http://binscan.internal/receive" data-probe="/apps/probe/binscan-receive">
+    <span class="lamp"></span><span class="name">Receive a box</span>
+    <span class="what">Unpack a delivery against its purchase order (BinScan + the receiving plugin).</span>
+    <span class="addr">binscan.internal/receive<span class="code"></span></span></a>
+  <a class="app" href="/status/" data-probe="/status/">
+    <span class="lamp"></span><span class="name">Shop Status</span>
+    <span class="what">Open loops at a glance: Receiving, Unfiled, open orders and builds.</span>
+    <span class="addr">inventory.internal/status<span class="code"></span></span></a>
+</div>
+
+<h2>Also on the Mini</h2>
+<div class="list">
+  <a class="app" href="http://192.168.50.10:8004/orbs.json" data-probe="/apps/probe/orbs">
+    <span class="lamp"></span><span class="name">Orb status feed</span>
+    <span class="what">JSON the Info Orbs read: backup, pool API, water, heat pump, 4 TB disk.</span>
+    <span class="addr">:8004/orbs.json<span class="code"></span></span></a>
+  <a class="app" href="http://192.168.50.10:8000/slideshow" data-probe="/apps/probe/frame">
+    <span class="lamp"></span><span class="name">Photo frame</span>
+    <span class="what">Slideshow the Fire TVs show.</span>
+    <span class="addr">:8000/slideshow<span class="code"></span></span></a>
+  <a class="app" href="http://192.168.50.10:8080/" data-probe="/apps/probe/webui">
+    <span class="lamp"></span><span class="name">Open WebUI</span>
+    <span class="what">Chat with the Mini's local models (ollama).</span>
+    <span class="addr">:8080<span class="code"></span></span></a>
+</div>
+
+<footer>Lamps are live HTTP checks from the Mini, refreshed every 60 s. Source: shop-inventory/homepage.</footer>
+</div>
+<script>
+async function probe(a){
+  const lamp=a.querySelector('.lamp'), code=a.querySelector('.code');
+  let ok=false, txt='no answer';
+  try{
+    const c=new AbortController(); const t=setTimeout(()=>c.abort(),6000);
+    const r=await fetch(a.dataset.probe,{cache:'no-store',redirect:'manual',signal:c.signal});
+    clearTimeout(t);
+    // redirect:'manual' gives an opaqueredirect (status 0) for 3xx: the app answered.
+    ok = r.type==='opaqueredirect' || (r.status>=200 && r.status<400);
+    txt = r.type==='opaqueredirect' ? 'redirect' : String(r.status);
+  }catch(e){}
+  lamp.className='lamp '+(ok?'ok':'bad');
+  a.classList.toggle('down',!ok);
+  code.textContent = ok ? '' : txt;
+  lamp.title = ok ? 'answering' : 'not answering: '+txt;
+  return ok;
+}
+async function run(){
+  const apps=[...document.querySelectorAll('a.app[data-probe]')];
+  const res=await Promise.all(apps.map(probe));
+  const down=res.filter(x=>!x).length, s=document.getElementById('summary');
+  s.textContent = down ? `${down} of ${res.length} not answering` : `all ${res.length} answering`;
+  s.className = down ? 'bad' : '';
+}
+run(); setInterval(run,60000);
+</script>
+</body>
+</html>

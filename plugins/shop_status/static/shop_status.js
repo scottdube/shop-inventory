@@ -111,6 +111,22 @@ function rows(items, n, empty, more) {
     return `<div class="rows">${body}${tail}</div>`;
 }
 
+/* Shop Apps: plain links that open in a new tab. Live status is on the
+   /apps page, so the header links there. */
+export function renderApps(target, data) {
+    const c = data?.context ?? {};
+    const apps = c.apps ?? [];
+    shell(target,
+        `<div class="sec"><span class="bar"></span><span>Apps</span>` +
+        `<span class="sp"></span><a class="more" style="padding:0" target="_blank" ` +
+        `href="${esc(c.home)}">live status →</a></div>` +
+        `<div class="rows">` + apps.map((a) =>
+            `<a href="${esc(a.url)}" target="_blank" rel="noopener">` +
+            `<span class="q">↗</span><span class="nm">${esc(a.name)}</span>` +
+            `<span class="w">${esc(a.what)}</span></a>`).join('') +
+        `</div>`);
+}
+
 export function renderQueue(target, data) {
     const secs = data?.context?.sections ?? [];
     shell(target, secs.map((s) =>

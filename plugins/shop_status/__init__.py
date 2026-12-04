@@ -1416,7 +1416,25 @@ class ShopStatusPlugin(SettingsMixin, UserInterfaceMixin, InvenTreePlugin):
             logging.getLogger('inventree').exception('ShopStatus: _gather failed')
             return []
 
-        items = []
+        items = [{
+            # Links only, no lamps: the live checks live on the /apps page,
+            # because from :8001 the probe routes are cross-origin and would
+            # read as red. Keep this list in step with homepage/index.html.
+            'key': 'shop-status-apps',
+            'title': _('Shop Apps'),
+            'description': _('Links to BinScan, receiving, the status page and the other apps on the Mini'),
+            'icon': 'ti:apps:outline',
+            'source': self.plugin_static_file('shop_status.js:renderApps'),
+            'context': {'home': 'http://inventory.internal/apps/', 'apps': [
+                {'name': 'BinScan', 'url': 'http://binscan.internal/', 'what': 'walk a drawer'},
+                {'name': 'Receive a box', 'url': 'http://binscan.internal/receive', 'what': 'unpack against a PO'},
+                {'name': 'Shop Status', 'url': 'http://inventory.internal/status/', 'what': 'open loops'},
+                {'name': 'Orb status feed', 'url': 'http://192.168.50.10:8004/orbs.json', 'what': 'JSON'},
+                {'name': 'Photo frame', 'url': 'http://192.168.50.10:8000/slideshow', 'what': 'slideshow'},
+                {'name': 'Open WebUI', 'url': 'http://192.168.50.10:8080/', 'what': 'local models'},
+            ]},
+            'options': {'width': 4, 'height': 4},
+        }]
         try:
             items.append({
                 'key': 'shop-status-panel',

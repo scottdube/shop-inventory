@@ -1,0 +1,54 @@
+# Port-free access on the LRD Mini. Live copy: ~/.inventree/Caddyfile
+# (LaunchAgent com.caddy.proxy). Source of truth: shop-inventory/homepage/Caddyfile;
+# deploy steps in shop-inventory/docs/homepage.md.
+#
+#   inventory.internal/         InvenTree (:8001)
+#   inventory.internal/apps/    Shop Apps homepage (static, this folder's index.html)
+#   inventory.internal/status/  shop status page (:8003, com.shopstatus)
+#   binscan.internal            BinScan (:8002)
+#
+# /apps/probe/<name> exist only so the homepage's lamps can make same-origin
+# GETs and see real status codes; each rewrites to that app's cheapest page.
+http://inventory.internal, http://192.168.50.10, http://mini.internal {
+	handle /apps/probe/binscan {
+		rewrite * /
+		reverse_proxy 127.0.0.1:8002
+	}
+	handle /apps/probe/binscan-receive {
+		rewrite * /receive
+		reverse_proxy 127.0.0.1:8002
+	}
+	handle /apps/probe/orbs {
+		rewrite * /orbs.json
+		reverse_proxy 127.0.0.1:8004
+	}
+	handle /apps/probe/frame {
+		rewrite * /healthz
+		reverse_proxy 127.0.0.1:8000
+	}
+	handle /apps/probe/webui {
+		rewrite * /health
+		reverse_proxy 127.0.0.1:8080
+	}
+	handle /apps {
+		redir * /apps/ 308
+	}
+	handle_path /apps/* {
+		root * /Users/scottdube/.inventree/homepage
+		header Cache-Control no-store
+		file_server
+	}
+	handle /status* {
+		uri strip_prefix /status
+		reverse_proxy 127.0.0.1:8003
+	}
+	handle {
+		reverse_proxy 127.0.0.1:8001
+	}
+}
+http://status.internal {
+	reverse_proxy 127.0.0.1:8003
+}
+http://binscan.internal {
+	reverse_proxy 127.0.0.1:8002
+}
