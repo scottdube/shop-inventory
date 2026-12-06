@@ -866,6 +866,9 @@ stock 1355) goes to SLN MC-T2, the Amazon one (797) stays at LRD. The TC1
 component tester went north to stay at the same time, the counterpart of the
 LCR-P1.
 
+**Multimeters are already covered: one at each site** (Scott, 2026-12-06), but
+neither is in InvenTree, so the gap list cannot show them.
+
 The gap list is `itq run scripts/test_gear_by_site.py`. `trip.py where` is still
 the buy-time check, and when it says the only one is at the other site, that is
 now a reason to buy one, not to carry it.
