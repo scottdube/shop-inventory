@@ -8207,6 +8207,13 @@ rather than in a recovery path nobody reads:
 
     itq push scripts/vendor_registry.json /tmp/vendor_registry.json
 
+**Seen again 2026-12-06 08:40**, and that bare relative push FAILED from a
+session whose cwd is `~/code` (`scp: stat local "scripts/vendor_registry.json":
+No such file or directory`): `itq push` resolves the local path against the
+cwd, not the repo, and the gate forbids `cd`. The absolute form works:
+
+    itq push /Users/scottdube/code/shop-inventory/scripts/vendor_registry.json /tmp/vendor_registry.json
+
 ### RECURRED, identically, six days later (2026-09-10)
 
 Daytime sweep, 08:46 — same clock position, same traceback, same one-push fix.
@@ -12319,7 +12326,9 @@ From the 12:40 sweep on, the claude-in-chrome `navigate` to
 `amazon.com/gp/css/order-history` returns **"This site is not allowed due to
 safety restrictions"**: a block on the tool side. It is not a signed-out page, so the
 session may well still be live. shop.com and walmart.com open in the same tab.
-Seen again at 22:40, so it lasted the whole afternoon and evening.
+Seen again at 22:40, so it lasted the whole afternoon and evening. **Still
+blocked at the 2026-12-06 08:40 sweep** (shop.com and walmart.com fine in the
+same tab), so it is now overnight-persistent, not a transient.
 
 `preflight_state.py` has OK / OUT / UNKNOWN. Recording OUT would push a false
 "session went OUT", so the runs record UNKNOWN. **OK→UNKNOWN prints no NOTIFY,
