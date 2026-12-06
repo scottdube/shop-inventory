@@ -12313,3 +12313,18 @@ the way the old `" pk"` (leading space) kept them quiet. Run against every
 live supplier part with pack 1, old vs new disagreed on exactly two: the 1pcs
 LED (523, now quiet) and `B004K6MMHY-20PK` SnapToggle (681, now warns: a
 20-pack carried as pack 1, which the old substring list missed).
+
+### The agent's Chrome can refuse amazon.com outright, and preflight cannot say so (2026-12-05)
+From the 12:40 sweep on, the claude-in-chrome `navigate` to
+`amazon.com/gp/css/order-history` returns **"This site is not allowed due to
+safety restrictions"**: a block on the tool side. It is not a signed-out page, so the
+session may well still be live. shop.com and walmart.com open in the same tab.
+Seen again at 22:40, so it lasted the whole afternoon and evening.
+
+`preflight_state.py` has OK / OUT / UNKNOWN. Recording OUT would push a false
+"session went OUT", so the runs record UNKNOWN. **OK→UNKNOWN prints no NOTIFY,
+so no push goes out**, and the canary stays quiet while the 02:05 run is blind
+on Amazon per-item prices. Queued as `chrome-ext-blocks-amazon-1205`: Scott checks
+the extension's site permissions and decides whether UNKNOWN should notify.
+Cause not established (extension blocklist, org policy and extension update
+are all unverified).
