@@ -12297,3 +12297,11 @@ missed. Check for others with
 `lsof -nP -iTCP -sTCP:LISTEN` and `ps -o lstart= -p <pid>`: a start time older
 than the upgrade is the tell. BinScan and the orb feed talk to the REST API, so
 they are not exposed to this.
+
+### The pack guard fires on AliExpress "1pcs" variants (2026-12-05)
+`engine.PACK_WORDS` matches the substring `pcs`, so an AliExpress SKU whose
+variant text reads `1pcs Green, 25mm` is refused as "SKU says a pack,
+pack_quantity is 1" when the pack really is one roll. PO-0296 / PO-0297
+(Kapton rolls) hit it. Worked around by rewording the SKU variant to
+`1 roll`, which is what it means. The guard is right to look for `pcs`; it is
+wrong to fire when the number in front of it is 1. Engine not yet changed.
