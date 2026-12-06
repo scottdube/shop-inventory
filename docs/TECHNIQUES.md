@@ -867,7 +867,8 @@ component tester went north to stay at the same time, the counterpart of the
 LCR-P1.
 
 **Multimeters are already covered: one at each site** (Scott, 2026-12-06), but
-neither is in InvenTree, so the gap list cannot show them.
+LRD's is the Klein Tools CL220 clamp meter (part 1554, LRD BL-D3, entered
+2026-12-06). SLN's is probably the KAIWEETS (part 248, no stock row, home SLN), not confirmed.
 
 The gap list is `itq run scripts/test_gear_by_site.py`. `trip.py where` is still
 the buy-time check, and when it says the only one is at the other site, that is

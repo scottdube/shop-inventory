@@ -11,7 +11,7 @@ without a live check gets +40% and is marked an estimate.
 
 | Item | Scott's verdict (2026-12-06) |
 |---|---|
-| UNI-T UT210E clamp meter | Good to have |
+| UNI-T UT210E clamp meter | Good to have. LRD's Klein CL220 clamps AC only; the UT210E also clamps DC |
 | Kill A Watt | **Covered:** the SLN unit (RB-11) goes to LRD on the 2027-01-03 return, earmarked with `florida.py` (Scott, 2026-12-06). Whether SLN then gets another is not ruled on |
 | GME in-circuit ESR meter | Probably needed; look for a good used one |
 
@@ -33,6 +33,6 @@ without a live check gets +40% and is marked an estimate.
 
 ## Already at both sites
 
-- Multimeter, one each (uncatalogued)
+- Multimeter: Klein CL220 at LRD BL-D3 (part 1554); SLN's not yet catalogued
 - PPK2: Amazon unit at LRD, Marketplace unit to SLN MC-T2 (2026-12-06)
 - Component tester: LCR-P1 at LRD, TC1 to SLN MC-T2 (2026-12-06)
