@@ -12328,7 +12328,8 @@ safety restrictions"**: a block on the tool side. It is not a signed-out page, s
 session may well still be live. shop.com and walmart.com open in the same tab.
 Seen again at 22:40, so it lasted the whole afternoon and evening. **Still
 blocked at the 2026-12-06 08:40 sweep** (shop.com and walmart.com fine in the
-same tab), so it is now overnight-persistent, not a transient.
+same tab), so it is now overnight-persistent, not a transient. Still blocked at
+the 2026-12-06 12:40 sweep, same message, shop.com and walmart.com fine.
 
 `preflight_state.py` has OK / OUT / UNKNOWN. Recording OUT would push a false
 "session went OUT", so the runs record UNKNOWN. **OK→UNKNOWN prints no NOTIFY,
