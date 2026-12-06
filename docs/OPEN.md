@@ -2426,7 +2426,8 @@ two PayPal receipts. **No stock rows yet — no container.**
       which is LAN + site-to-site VPN only, with no outside users. Not
       installed before Scott's SLN trip (leaves 2026-12-06, back 2027-01-03):
       the port's history migration is unverified and a break would sit
-      1,300 miles away for four weeks. Do the port the week he is back at LRD.
+      1,300 miles away for four weeks. Do the port the week he is back at LRD
+      (all-day reminder on his Google Calendar, Mon 2027-01-04).
 - [x] **InvenTree 1.6.1 → 1.6.4. DONE 2026-11-04, Scott at LRD.**
       `upgrade_164_{1,2,3}`; no migrations, media patch re-applied untouched
       (upstream `urls.py` unchanged), 4 package bumps (brotli, certifi, pypdf,
