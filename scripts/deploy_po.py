@@ -57,6 +57,10 @@ print(f"{po.reference}  status={po.status}  {po.description[:60]}")
 print(f"received at {dest.pathstring}, deployed: {a.why}\n")
 
 plan = []
+def _money(u):
+    return f"${u:.4f}" if u is not None else "price not yet known (needs-price)"
+
+
 for ln in po.lines.all():
     outstanding = float(ln.quantity) - float(ln.received)
     if outstanding <= 0:
@@ -65,12 +69,15 @@ for ln in po.lines.all():
     sp = ln.part
     pack = float(sp.pack_quantity_native or 1)
     pieces = outstanding * pack
-    unit = Decimal(str(ln.purchase_price.amount)) / Decimal(str(pack))
+    # A needs-price line (Amazon order page unreadable) has no price yet; deploy it
+    # anyway and say so, rather than crash or book $0 as if it were known.
+    unit = (Decimal(str(ln.purchase_price.amount)) / Decimal(str(pack))
+            if ln.purchase_price is not None else None)
     keep = sp.part.pk in a.keep
     virt = sp.part.virtual
     plan.append((ln, sp, pack, pieces, unit, keep, virt))
     tag = "VIRTUAL, no row" if virt else ("KEEP in stock" if keep else "DEPLOY -> 0")
-    print(f"  {outstanding:g} x pack {pack:g} = {pieces:g} at ${unit:.4f}  {tag}")
+    print(f"  {outstanding:g} x pack {pack:g} = {pieces:g} at {_money(unit)}  {tag}")
     print(f"     {sp.part.name[:60]}")
 
 if not a.commit:
@@ -84,13 +91,13 @@ for ln, sp, pack, pieces, unit, keep, virt in plan:
             supplier_part=sp, purchase_order=po,
             purchase_price=unit, purchase_price_currency="USD")
         row.refresh_from_db()
-        note_set(row, (f"RECEIVED {pieces:g} on {when} from {po.reference} at ${unit:.4f} each "
+        note_set(row, (f"RECEIVED {pieces:g} on {when} from {po.reference} at {_money(unit)} each "
                        f"(line qty {float(ln.quantity):g} x pack {pack:g})."))
         assert float(row.quantity) == pieces, "quantity did not stick"
         if not keep:
             part = sp.part
             line = (f"DEPLOYED {a.why} {when} (Scott): {pieces:g} pcs from "
-                    f"{po.reference} at ${unit:.4f} each. Not inventory any more; "
+                    f"{po.reference} at {_money(unit)} each. Not inventory any more; "
                     f"the PO carries the price.")
             note_append(part, line)
             assert line[:20] in note_text(Part.objects.get(pk=part.pk)), "part note did not stick"
