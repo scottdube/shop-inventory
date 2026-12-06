@@ -3,7 +3,8 @@
 The rule (Scott, 2026-12-06, full text in `TECHNIQUES.md`, "Test equipment: one at
 each site"): buy over time so test gear does not travel. Regenerate the raw gap with
 `itq run scripts/test_gear_by_site.py`; this page holds Scott's verdict on each line,
-which the script cannot know. Prices: none checked yet. Any price written here
+which the script cannot know. **Buy in NH where possible** (Scott, 2026-12-06): no sales tax there, and LRD-bound
+items ride down on the January return. Prices: none checked yet. Any price written here
 without a live check gets +40% and is marked an estimate.
 
 ## For LRD
@@ -11,7 +12,7 @@ without a live check gets +40% and is marked an estimate.
 | Item | Scott's verdict (2026-12-06) |
 |---|---|
 | UNI-T UT210E clamp meter | Good to have |
-| Kill A Watt | Good to have; a cheap used one should turn up |
+| Kill A Watt | **Covered:** the SLN unit (RB-11) goes to LRD on the 2027-01-03 return, earmarked with `florida.py` (Scott, 2026-12-06). Whether SLN then gets another is not ruled on |
 | GME in-circuit ESR meter | Probably needed; look for a good used one |
 
 ## For SLN
