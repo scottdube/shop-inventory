@@ -33,6 +33,6 @@ without a live check gets +40% and is marked an estimate.
 
 ## Already at both sites
 
-- Multimeter: Klein CL220 at LRD BL-D3 (part 1554); SLN's not yet catalogued
+- Multimeter: Klein CL220 at LRD BL-D3 (part 1554); KAIWEETS at SLN (part 248, drawer not recorded)
 - PPK2: Amazon unit at LRD, Marketplace unit to SLN MC-T2 (2026-12-06)
 - Component tester: LCR-P1 at LRD, TC1 to SLN MC-T2 (2026-12-06)
