@@ -12337,3 +12337,16 @@ on Amazon per-item prices. Queued as `chrome-ext-blocks-amazon-1205`: Scott chec
 the extension's site permissions and decides whether UNKNOWN should notify.
 Cause not established (extension blocklist, org policy and extension update
 are all unverified).
+
+## A Marketplace buy is invisible to every intake path (2026-12-06)
+
+Scott mentioned "the PPK2 that I bought off of Facebook Marketplace" while packing
+for NH. InvenTree had exactly one PPK2 (stock 797, Amazon) and nothing in docs or
+memory mentioned a second. It was a second unit, $70, about 2026-11-22, two weeks
+uncatalogued. **Facebook Marketplace, swap meets and cash buys send no order email,
+so the sweep cannot find them, not even through the `category:purchases` inversion
+(see memory `unknown-vendor-blind-spot`).** The only path in is Scott saying so.
+When he mentions owning something, check that it is in InvenTree before acting on
+it, and when a record contradicts him on provenance ("Amazon" vs "Marketplace"),
+ask whether it is a second unit before correcting either one. Added as stock 1355
+(`scripts/ppk2_second_unit_1206.py`).
