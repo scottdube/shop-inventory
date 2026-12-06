@@ -12350,3 +12350,14 @@ When he mentions owning something, check that it is in InvenTree before acting o
 it, and when a record contradicts him on provenance ("Amazon" vs "Marketplace"),
 ask whether it is a second unit before correcting either one. Added as stock 1355
 (`scripts/ppk2_second_unit_1206.py`).
+
+## Two commuting tools went south and were never landed (found 2026-12-06)
+
+The Rigol DHO914 (stock 1106) and the Andonstar microscope (1107) came to LRD in
+October, but `trip.py list` still showed both "home" at the SLN Electronics Bench,
+so `trip.py pack LRD` left the Rigol OFF the spring packing list. Found only because
+Scott said "traveled to LRD" while reviewing the test-gear list. **A tool that
+travels without `land` is invisible to the packing list in the very direction that
+matters.** Landed 2026-12-06 at LRD/Electronics Bench (Scott). On arrival at SLN this
+trip, run `trip.py list` and land anything carried; the TC1 and the Marketplace
+PPK2 go to MC-T2 the same way (those two are plain moves, not trip.py).
