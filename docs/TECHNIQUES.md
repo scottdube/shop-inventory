@@ -854,3 +854,18 @@ that does not move, which is the same test as above.
 Receiving trap that comes with this class: these arrive as **2-packs**, so
 `pack_quantity` must be 2 before `receive_po.py` runs, or 5 ordered units book
 5 pieces instead of 10.
+
+### Test equipment: one at each site, bought over time (2026-12-06)
+
+Scott, 2026-12-06: *"I'm going to slowly acquire this test equipment. Whatever I
+have in one location, I'll have in the other, so I don't have to bring it back
+and forth."* So for test gear, **commuting is the interim state, not the plan.**
+When a second unit is bought, the old one stops commuting (`trip.py unmark`) and
+each site keeps its own. First done the same day: the second PPK2 (Marketplace,
+stock 1355) goes to SLN MC-T2, the Amazon one (797) stays at LRD. The TC1
+component tester went north to stay at the same time, the counterpart of the
+LCR-P1.
+
+The gap list is `itq run scripts/test_gear_by_site.py`. `trip.py where` is still
+the buy-time check, and when it says the only one is at the other site, that is
+now a reason to buy one, not to carry it.
