@@ -5,6 +5,7 @@ Two halves, both kept: pieces = packs x pack_quantity_native (the $208.62 bins),
 and the ORDER closes when no line is outstanding (the OVERDUE ghosts).
 """
 import datetime
+import re
 from decimal import Decimal
 
 from django.db import transaction
@@ -30,6 +31,18 @@ WEB = "http://192.168.50.10:8001/web"
 PLACED, COMPLETE = POS.PLACED.value, POS.COMPLETE.value
 UNDO_MINUTES = 10
 PACK_WORDS = ("pcs", "pack", " pk", "pieces")
+# A pack word with a count of 1 in front ("1pcs Green", "1 pack") is a single,
+# not a multipack: AliExpress variant text says "1pcs" for one roll (TRAPS.md,
+# 2026-12-05). Any other count, or no count at all, still warns.
+_PACK_RE = re.compile(r"(?<![a-z0-9])(\d+)?\s*(pcs|pieces|pack|pk)")
+
+
+def says_pack(text):
+    for m in _PACK_RE.finditer((text or "").lower()):
+        if m.group(1) and int(m.group(1)) == 1:
+            continue
+        return True
+    return False
 
 
 def _f(x):
@@ -121,7 +134,7 @@ def plan(po_pk, lines=None, when=None, site=None):
         if packs <= 0:
             continue
         pack = _f(sp.pack_quantity_native or 1)
-        if pack == 1 and any(w in f"{(sp.SKU or '').lower()} {part.name.lower()}" for w in PACK_WORDS):
+        if pack == 1 and says_pack(f"{sp.SKU or ''} {part.name}"):
             warnings.append(f"{part.name[:44]} — SKU says a pack, pack_quantity is 1")
         unit = float(Decimal(str(ln.purchase_price.amount)) / Decimal(str(pack))) if ln.purchase_price else 0.0
         if want and want.get("dest"):

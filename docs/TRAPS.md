@@ -12304,4 +12304,12 @@ variant text reads `1pcs Green, 25mm` is refused as "SKU says a pack,
 pack_quantity is 1" when the pack really is one roll. PO-0296 / PO-0297
 (Kapton rolls) hit it. Worked around by rewording the SKU variant to
 `1 roll`, which is what it means. The guard is right to look for `pcs`; it is
-wrong to fire when the number in front of it is 1. Engine not yet changed.
+wrong to fire when the number in front of it is 1.
+
+**Fixed the same day:** `engine.says_pack()` skips a pack word whose count is 1
+(`1pcs`, `1 pack`, `1pk`) and still warns on any other count or none. It also
+requires the count/word to start a token, so ASINs ending in `…7PK` stay quiet
+the way the old `" pk"` (leading space) kept them quiet. Run against every
+live supplier part with pack 1, old vs new disagreed on exactly two: the 1pcs
+LED (523, now quiet) and `B004K6MMHY-20PK` SnapToggle (681, now warns: a
+20-pack carried as pack 1, which the old substring list missed).
