@@ -2416,6 +2416,17 @@ two PayPal receipts. **No stock rows yet — no container.**
         row into the audit log. Do it the 1.6 way: count tracking rows per
         item, migrate a scratch copy, compare the counts.
       Wait for 1.7.1 or later in any case.
+      **2026-12-05 review (dashboard showed "1.7.4 available"):** latest is
+      1.7.5 (2026-12-01); we run 1.6.4. Advisories that apply to 1.6.4:
+      HIGH data-importer injection → session hijack (fixed 1.7.0), HIGH
+      password-only Basic auth skips MFA (1.7.0), MEDIUM logged-in users
+      write past their permissions (1.7.0), MEDIUM `/api/barcode/`
+      permission bypass (1.7.4), MEDIUM magic-link Host-header takeover
+      (1.7.5), two LOW. Every one needs a login or network reach to the Mini,
+      which is LAN + site-to-site VPN only, with no outside users. Not
+      installed before Scott's SLN trip (leaves 2026-12-06, back 2027-01-03):
+      the port's history migration is unverified and a break would sit
+      1,300 miles away for four weeks. Do the port the week he is back at LRD.
 - [x] **InvenTree 1.6.1 → 1.6.4. DONE 2026-11-04, Scott at LRD.**
       `upgrade_164_{1,2,3}`; no migrations, media patch re-applied untouched
       (upstream `urls.py` unchanged), 4 package bumps (brotli, certifi, pypdf,
