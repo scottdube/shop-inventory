@@ -12339,7 +12339,9 @@ items and carries no ASINs (plain text, full HTML and the Gmail render all
 checked; the only image alts are logos). Without the order page there is no
 identity, not just no price, so `needs-price` is not enough. Held on the queue as
 `amz-113-4718767-3097058-held-1207`; `po_check` still says absent, so the first
-sweep that can read the page picks it up.
+sweep that can read the page picks it up. Still blocked at the 2026-12-07 16:40
+sweep, same message (Shop and Walmart signed in); 113-4718767-3097058 still
+absent, still held.
 
 `preflight_state.py` has OK / OUT / UNKNOWN. Recording OUT would push a false
 "session went OUT", so the runs record UNKNOWN. **OK→UNKNOWN prints no NOTIFY,
