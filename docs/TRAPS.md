@@ -12331,7 +12331,8 @@ blocked at the 2026-12-06 08:40 sweep** (shop.com and walmart.com fine in the
 same tab), so it is now overnight-persistent, not a transient. Still blocked at
 the 2026-12-06 12:40 sweep, same message, shop.com and walmart.com fine.
 Still blocked at the 2026-12-06 19:00 sweep (laptop at SLN by then), same message;
-Shop and Walmart signed in.
+Shop and Walmart signed in. Still blocked at the 2026-12-06 22:40 sweep, same
+message, Shop and Walmart signed in.
 
 `preflight_state.py` has OK / OUT / UNKNOWN. Recording OUT would push a false
 "session went OUT", so the runs record UNKNOWN. **OK→UNKNOWN prints no NOTIFY,
