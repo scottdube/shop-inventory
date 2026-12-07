@@ -12332,7 +12332,14 @@ same tab), so it is now overnight-persistent, not a transient. Still blocked at
 the 2026-12-06 12:40 sweep, same message, shop.com and walmart.com fine.
 Still blocked at the 2026-12-06 19:00 sweep (laptop at SLN by then), same message;
 Shop and Walmart signed in. Still blocked at the 2026-12-06 22:40 sweep, same
-message, Shop and Walmart signed in.
+message, Shop and Walmart signed in. Still blocked at the 2026-12-07 12:40 sweep,
+and it now costs an order: **113-4718767-3097058 ("Ordered 2 items: Electronics")
+could not be imported at all**, because Amazon's new confirmation email names no
+items and carries no ASINs (plain text, full HTML and the Gmail render all
+checked; the only image alts are logos). Without the order page there is no
+identity, not just no price, so `needs-price` is not enough. Held on the queue as
+`amz-113-4718767-3097058-held-1207`; `po_check` still says absent, so the first
+sweep that can read the page picks it up.
 
 `preflight_state.py` has OK / OUT / UNKNOWN. Recording OUT would push a false
 "session went OUT", so the runs record UNKNOWN. **OK→UNKNOWN prints no NOTIFY,
