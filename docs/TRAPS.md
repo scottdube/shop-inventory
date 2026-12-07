@@ -12330,6 +12330,8 @@ Seen again at 22:40, so it lasted the whole afternoon and evening. **Still
 blocked at the 2026-12-06 08:40 sweep** (shop.com and walmart.com fine in the
 same tab), so it is now overnight-persistent, not a transient. Still blocked at
 the 2026-12-06 12:40 sweep, same message, shop.com and walmart.com fine.
+Still blocked at the 2026-12-06 19:00 sweep (laptop at SLN by then), same message;
+Shop and Walmart signed in.
 
 `preflight_state.py` has OK / OUT / UNKNOWN. Recording OUT would push a false
 "session went OUT", so the runs record UNKNOWN. **OK→UNKNOWN prints no NOTIFY,
@@ -12338,6 +12340,20 @@ on Amazon per-item prices. Queued as `chrome-ext-blocks-amazon-1205`: Scott chec
 the extension's site permissions and decides whether UNKNOWN should notify.
 Cause not established (extension blocklist, org policy and extension update
 are all unverified).
+
+### With the laptop at SLN, the sweep cannot reach the Mini at all (2026-12-06)
+The 2026-12-06 19:00 sweep ran with the laptop on the SLN network (Scott's NH
+trip). `itq run scripts/journal.py --check` failed twice with `scp: Connection
+closed` (exit 255). A socket probe from a scratchpad script: internet and the SLN
+HA NUC answered; **the Mini's ssh and InvenTree ports, LRD HA and the echo-pi all
+timed out**. Every LRD host silent, not one port, so this is not the IPS flow
+block (that one leaves other ports answering): the SLN→LRD path itself was down
+or not routing at that moment. Cause not established (site-to-site VPN down, LRD
+offline, or routing from this SLN subnet; none checked). The journal, preflight
+state, `po_check.py` and triage all live on the Mini, so **nothing in the sweep
+can run and nothing can even be journalled**: the run's own record is only its
+chat report. The 02:05 overnight job runs on this same laptop and fails the same
+way until the path is back.
 
 ## A Marketplace buy is invisible to every intake path (2026-12-06)
 
