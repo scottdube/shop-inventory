@@ -12341,19 +12341,21 @@ the extension's site permissions and decides whether UNKNOWN should notify.
 Cause not established (extension blocklist, org policy and extension update
 are all unverified).
 
-### With the laptop at SLN, the sweep cannot reach the Mini at all (2026-12-06)
+### Laptop on the IoT Wi-Fi looks like LRD is down (2026-12-06)
 The 2026-12-06 19:00 sweep ran with the laptop on the SLN network (Scott's NH
 trip). `itq run scripts/journal.py --check` failed twice with `scp: Connection
 closed` (exit 255). A socket probe from a scratchpad script: internet and the SLN
 HA NUC answered; **the Mini's ssh and InvenTree ports, LRD HA and the echo-pi all
-timed out**. Every LRD host silent, not one port, so this is not the IPS flow
-block (that one leaves other ports answering): the SLN→LRD path itself was down
-or not routing at that moment. Cause not established (site-to-site VPN down, LRD
-offline, or routing from this SLN subnet; none checked). The journal, preflight
-state, `po_check.py` and triage all live on the Mini, so **nothing in the sweep
-can run and nothing can even be journalled**: the run's own record is only its
-chat report. The 02:05 overnight job runs on this same laptop and fails the same
-way until the path is back.
+timed out**. The run reported "the SLN→LRD path is down". **Wrong: the laptop
+was on the IoT Wi-Fi, not the main SSID** (Scott). 192.168.30.x is SLN IoT and
+reaches nothing at LRD; once the laptop was back on the main network the same
+probe got the Mini's ssh and :8001 and LRD HA at once. The memory
+`lrd-ssh-ips-blocking` already said to check the laptop's subnet first, with
+192.168.30.x named, and the run skipped it. **Before calling LRD unreachable,
+read the laptop's own address: 192.168.11.x or 192.168.30.x = an IoT SSID.**
+While the laptop is on IoT, nothing in a sweep can run or be journalled
+(journal, preflight state, `po_check.py` and triage all live on the Mini), and
+the 02:05 job fails the same way.
 
 ## A Marketplace buy is invisible to every intake path (2026-12-06)
 
