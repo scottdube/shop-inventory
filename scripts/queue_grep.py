@@ -1,16 +1,32 @@
-"""Print decision-queue lines matching any of the given terms (case-insensitive).
+"""Case-insensitive search of pending_decisions.md lines (read-only).
 
-Read-only. Exists so a sweep can ask "is this already queued?" in the one
-sanctioned command shape (`itq run scripts/queue_grep.py term ...`) instead of a
-grep against a path that only exists on the Mini.
+Usage: itq run scripts/queue_grep.py <term> [<term> ...]
+Prints every line containing any term, with its open/closed state, so a sweep
+can check whether a candidate is already queued before adding a duplicate.
 """
+
+import pathlib
 import sys
 
-PATH = "/Volumes/4TB_Removable/inventree/pending_decisions.md"
-terms = [t.lower() for t in sys.argv[1:]]
-for n, ln in enumerate(open(PATH), 1):
-    low = ln.lower()
-    hit = [t for t in terms if t in low]
-    if hit:
-        print(f"{n}: [{','.join(hit)}] {ln.rstrip()[:400]}")
-print("terms:", terms)
+QUEUE = pathlib.Path("/Volumes/4TB_Removable/inventree/pending_decisions.md")
+
+
+def main() -> None:
+    terms = [t.lower() for t in sys.argv[1:]]
+    if not terms:
+        print("usage: queue_grep.py <term> [...]")
+        return
+    if not QUEUE.exists():
+        print(f"MISSING: {QUEUE}")
+        return
+    hits = 0
+    for n, line in enumerate(QUEUE.read_text().splitlines(), 1):
+        low = line.lower()
+        if any(t in low for t in terms):
+            hits += 1
+            print(f"{n}: {line[:400]}")
+    print(f"-- {hits} matching lines for {terms}")
+
+
+if __name__ == "__main__":
+    main()
