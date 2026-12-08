@@ -12346,7 +12346,11 @@ order is now held**: 113-5391330-1033843 ("Ordered 1 item: Home Audio
 Accessories", 2026-12-08 02:19Z), same itemless email, not on shop.com/orders
 either. Queued as `amz-113-5391330-1033843-held-1207`. Still blocked at the
 2026-12-08 08:40 sweep, same message (Shop and Walmart signed in); both held
-orders still absent per `po_check`, no new Amazon orders.
+orders still absent per `po_check`, no new Amazon orders. Still blocked at the
+2026-12-08 12:40 sweep, same message. shop.com/orders now lists both held orders
+as Amazon "In transit", but its delivery pages give only the order number and
+date: no item title, no image alt. **Shop does not name Amazon items**, so it
+cannot stand in for the order page. Both still absent, still held.
 
 `preflight_state.py` has OK / OUT / UNKNOWN. Recording OUT would push a false
 "session went OUT", so the runs record UNKNOWN. **OK→UNKNOWN prints no NOTIFY,
