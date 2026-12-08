@@ -12344,7 +12344,9 @@ sweep, same message (Shop and Walmart signed in); 113-4718767-3097058 still
 absent, still held. Still blocked at the 2026-12-07 22:40 sweep, and a **second
 order is now held**: 113-5391330-1033843 ("Ordered 1 item: Home Audio
 Accessories", 2026-12-08 02:19Z), same itemless email, not on shop.com/orders
-either. Queued as `amz-113-5391330-1033843-held-1207`.
+either. Queued as `amz-113-5391330-1033843-held-1207`. Still blocked at the
+2026-12-08 08:40 sweep, same message (Shop and Walmart signed in); both held
+orders still absent per `po_check`, no new Amazon orders.
 
 `preflight_state.py` has OK / OUT / UNKNOWN. Recording OUT would push a false
 "session went OUT", so the runs record UNKNOWN. **OK→UNKNOWN prints no NOTIFY,
