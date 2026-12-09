@@ -12356,6 +12356,12 @@ more orders are now held**: 113-0235182-7172237 ("Ordered 1 item: Electronics")
 and 113-3953474-4085850 ("Ordered 1 item: Adhesives"), both 2026-12-08 ~22:40Z,
 same itemless email. Queued as `amz-113-0235182-7172237-held-1208` and
 `amz-113-3953474-4085850-held-1208`. Four Amazon orders are now waiting on the page.
+Still blocked at the 2026-12-09 08:40 sweep, same message (Shop and Walmart signed in);
+all four still absent per `po_check`, no new Amazon orders. **The Amazon shipment
+emails do not help either**: "Shipped 2 items: Electronics" (113-4718767-3097058,
+Total 31.98) and "Shipped 1 item: Home Audio Accessories" (113-5391330-1033843,
+Total 9.99) carry the order number and a total, no item title or ASIN in plain
+text (HTML not checked).
 
 `preflight_state.py` has OK / OUT / UNKNOWN. Recording OUT would push a false
 "session went OUT", so the runs record UNKNOWN. **OK→UNKNOWN prints no NOTIFY,
