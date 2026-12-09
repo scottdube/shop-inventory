@@ -12361,7 +12361,9 @@ all four still absent per `po_check`, no new Amazon orders. **The Amazon shipmen
 emails do not help either**: "Shipped 2 items: Electronics" (113-4718767-3097058,
 Total 31.98) and "Shipped 1 item: Home Audio Accessories" (113-5391330-1033843,
 Total 9.99) carry the order number and a total, no item title or ASIN in plain
-text (HTML not checked).
+text (HTML not checked). Still blocked at the 2026-12-09 12:40 sweep, same message
+(Shop and Walmart signed in); all four still absent per `po_check`, no new Amazon
+orders.
 
 `preflight_state.py` has OK / OUT / UNKNOWN. Recording OUT would push a false
 "session went OUT", so the runs record UNKNOWN. **OK→UNKNOWN prints no NOTIFY,
