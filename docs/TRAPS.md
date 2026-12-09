@@ -12092,7 +12092,9 @@ with `Note.objects.create(content_object=s, title=..., content=..., primary=True
 read it with `[n.content for n in s.notes]`.
 
 **Many older scripts still pass `notes=` or test `s.notes.startswith("[ESTIMATE]")`**
-(add_allied_8126, accept_l2d2_counts, approved_0824, amazon_tooling_1004, ...).
+(add_allied_8126, accept_l2d2_counts, approved_0824, amazon_tooling_1004,
+laser_exhaust_project — the project template; copying it on 2026-12-09 for
+tonie_rocket_project hit this, rolled back clean inside its transaction, ...).
 They predate the upgrade and will crash if rerun. Fix each one when it is next
 needed; rewriting them blind isn't worth it. The `[ESTIMATE]` marker now lives at
 the start of the primary Note's `content`.
