@@ -12369,6 +12369,9 @@ orders. Still blocked at the 2026-12-09 16:40 sweep, same message (Shop and Walm
 signed in); all four still absent. **The "Delivered" emails do not help either**:
 113-4718767-3097058 and 113-5391330-1033843 were delivered at SLN 2026-12-09, and
 the delivery mail (plain text read) carries only the order number and a tracking link.
+Still blocked at the 2026-12-09 22:40 sweep, same message (Shop and Walmart signed in);
+all four still absent, no new Amazon orders. "Shipped 1 item: Adhesives"
+(113-3953474-4085850, 2026-12-09 21:53Z, Total 5.41) is the same itemless template.
 
 `preflight_state.py` has OK / OUT / UNKNOWN. Recording OUT would push a false
 "session went OUT", so the runs record UNKNOWN. **OK→UNKNOWN prints no NOTIFY,
