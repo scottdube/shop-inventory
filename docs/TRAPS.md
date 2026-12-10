@@ -12372,6 +12372,10 @@ the delivery mail (plain text read) carries only the order number and a tracking
 Still blocked at the 2026-12-09 22:40 sweep, same message (Shop and Walmart signed in);
 all four still absent, no new Amazon orders. "Shipped 1 item: Adhesives"
 (113-3953474-4085850, 2026-12-09 21:53Z, Total 5.41) is the same itemless template.
+Still blocked at the 2026-12-10 08:40 sweep, same message (Shop and Walmart signed in);
+all four still absent per `po_check`, no new Amazon orders. "Shipped 1 item:
+Electronics" (113-0235182-7172237, 2026-12-10 04:16Z, Total 6.99) is the same
+itemless template.
 
 `preflight_state.py` has OK / OUT / UNKNOWN. Recording OUT would push a false
 "session went OUT", so the runs record UNKNOWN. **OK→UNKNOWN prints no NOTIFY,
