@@ -12426,3 +12426,14 @@ travels without `land` is invisible to the packing list in the very direction th
 matters.** Landed 2026-12-06 at LRD/Electronics Bench (Scott). On arrival at SLN this
 trip, run `trip.py list` and land anything carried; the TC1 and the Marketplace
 PPK2 go to MC-T2 the same way (those two are plain moves, not trip.py).
+
+## `StockItem.objects.create()` already logs "created"; `add_tracking_entry` wants an enum (2026-12-10)
+
+Seeding the SLN pot magnets, the script called `add_tracking_entry(1, ...)` after
+`StockItem.objects.create()`. On 1.6.1 `create()` already writes the tracking
+entry (type 1, `{'status': 10, 'quantity': 7.0}`), and `add_tracking_entry`
+dies on a bare int (`'int' object has no attribute 'value'`: it wants a
+`StockHistoryCode` member). The row was left created with no note and nothing
+taken. **Don't add a "created" entry by hand; make seed scripts re-runnable
+against the row they may already have made** (`pot_magnet_sln_1210.py` refuses
+unless the existing row holds exactly the seeded quantity).
