@@ -1,0 +1,63 @@
+{% extends "label/label_base.html" %}
+
+{% load l10n i18n barcode %}
+
+{# Compact travel-bag label, 62 x 16 mm on the 62mm DK roll.
+
+   Same content as travelbag_62mm.html (template 13) -- no shelf address, the
+   BAG's quantity from the florida earmark, a destination flag -- cut to the
+   compact location label's 16mm length. Scott, 2026-12-11, on template 13's
+   PC817 bag label: "too big". 62mm is fixed by the roll, so only the length
+   shrinks; QR and insets follow location_62mm_compact.html (>= 2mm margins,
+   so the printer's dead edge cannot eat the quiet zone).
+
+   One line of name, truncated in the TEMPLATE (WeasyPrint does not clip
+   absolutely positioned blocks): ~27 chars of 2.9mm Arial bold in 45mm. No
+   batch/"for what" line: the compact label has no room, use template 13.
+#}
+
+{% block style %}
+
+.qr {
+    position: absolute;
+    left: 2mm;
+    top: 2mm;
+    height: 12mm;
+    width: 12mm;
+}
+
+.name {
+    font-family: Arial, Helvetica, sans-serif;
+    position: absolute;
+    left: 15mm;
+    top: 2.6mm;
+    width: 45mm;
+    font-size: 2.9mm;
+    font-weight: bold;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.qty {
+    font-family: Arial, Helvetica, sans-serif;
+    position: absolute;
+    left: 15mm;
+    top: 8.4mm;
+    width: 45mm;
+    font-size: 3.4mm;
+    font-weight: bold;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+{% endblock style %}
+
+{% block content %}
+
+<img class='qr' alt="{% trans 'QR Code' %}" src='{% qrcode qr_data %}'>
+
+<div class='name'>{{ item.part.name|truncatechars:27 }}</div>
+
+<div class='qty'>{% localize off %}{% if item.metadata.florida.qty %}{{ item.metadata.florida.qty|floatformat:"-2" }}{% else %}{{ quantity|floatformat:"-2" }}{% endif %}{% endlocalize %} pcs &nbsp;{% if item.metadata.florida %}&#9654; FLORIDA{% else %}&#9654; TRAVEL{% endif %}</div>
+
+{% endblock content %}
