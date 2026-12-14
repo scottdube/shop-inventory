@@ -99,7 +99,24 @@ carries the same per-item facts as the order page. Every week or two:
 Details and traps: `docs/TRAPS.md`, "The importer (built and first run
 2026-12-14)" and "Stand-in SKUs swapped for ASINs".
 
-## Option researched, not adopted: an Amazon Business account (2026-12-14)
+## Amazon Business account: opened 2026-12-14 (trial)
+
+Scott opened it the same day, on his current email, so business shipping and
+delivery mail lands in the same Gmail the watch reads. **Not yet checked:** whether
+business orders' mail comes from the same senders (check on the first business
+order), and whether the 5% shows on a statement.
+
+**Two ways to stop exporting by hand, in the order to try them:**
+1. *Business Analytics, scheduled report.* If a report can be scheduled to arrive
+   by email as a CSV, the Gmail side can collect it with no download at all. Not
+   seen yet: look in Business Analytics, not in System integrations.
+2. *E-invoicing* (Business settings > System integrations). Amazon sends each
+   invoice to a URL of ours. The setup page asks for testing and production
+   URLs, recipient credentials and an invoice data standard, so it needs an
+   endpoint Amazon can reach from the internet; the Mini is not exposed. Parked
+   behind (1), not rejected.
+
+### Research before opening (2026-12-14)
 
 From web search on 2026-12-14, not tried on an account; recheck the sign-up
 page before relying on any of it.
