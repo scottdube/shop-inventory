@@ -1,0 +1,87 @@
+# Amazon orders → purchase orders
+
+About 90% of shop purchases go through Amazon, so this is the main way POs get
+into InvenTree. This page is the flow as it ran **from 2026-08-21 until
+2026-12-05**, what broke, and what stands in for it now.
+
+## The original flow (unattended, overnight)
+
+It was "Queue C" of the overnight task `inventree-overnight-enrich` (about
+02:00; the wake chain is in `~/code/docs/UNATTENDED-RUNS.md`). Nobody touched it
+until the box arrived. Scott's reason for it, 2026-08-18: *"the less times I
+have to touch it the more likely it is to be accurate-ish."*
+
+1. **Mail sweep.** Search the order-confirmation emails newer than the last
+   sweep date (kept in the progress file), with one day of overlap.
+   `scripts/po_sweep.py` on the Mini never makes a second PO for an order: the
+   Amazon order number lives in `supplier_reference`, which is the idempotency
+   key (InvenTree forces references to `PO-nnnn`).
+2. **Classify each order.** Amazon is mixed shop and household:
+   - **in**: an ASIN already on a supplier part (a reorder), or clearly
+     electronics, tooling or shop supplies;
+   - **out, silently**: household goods;
+   - **out, but listed** in the decision queue: anything uncertain, so it can be
+     flipped with one message;
+   - **out, title never written**: medical and personal items.
+3. **Create the PO**, status **Placed**, never received. Amazon's newer emails
+   ("Ordered: 1 Electronics item") carry no line items and no item prices, only
+   a grand total, so a new order starts as a **stub**: order number, date, a
+   note, no lines.
+4. **Read the order page in the browser.** The overnight agent opened
+   `amazon.com/gp/your-account/order-details?orderID=<order>` in the signed-in
+   Chrome and read each line: ASIN, full title, quantity, **per-item price**.
+   This is the only sanctioned source of an Amazon item price. The email's grand
+   total is cash after rewards points and gift cards: a $10.99 item once read
+   $4.10, two $9.99 orders read $0.00. A grand total is never a price, and a
+   multi-item total is never split. Page won't load, session expired or a
+   CAPTCHA: stop, leave the price null, note it, end the run.
+5. **Fill the PO.** Each line matched an existing Amazon supplier part by ASIN
+   (SKU = ASIN). A new item got a part (canonical name, category, plain-English
+   keywords, duplicate check first) and a supplier part with its **pack size**
+   (line quantity counts packs, line price is per pack). The product image came
+   from the `/dp/<ASIN>` page in Chrome; the Mini itself is bot-challenged by
+   Amazon (TRAPS.md, Amazon image trap).
+6. **Morning.** POs waiting under Purchasing; anything undecided in the
+   decision queue (`pending_decisions.md` on the Mini). When the box arrives it
+   is received through BinScan (`http://binscan.internal/receive`) or
+   `scripts/receive_po.py`, which applies the pack size, merges into the
+   existing stock row and closes the order. Goods bound for LRD that land at
+   SLN get a `florida.py` earmark at receipt.
+
+Never, on any vendor site: buying, reordering, cancelling, returning, changing
+an address, or submitting a form. It read order history that already existed.
+
+## What broke (2026-12-05)
+
+Claude's browser tools now refuse amazon.com, in Chrome and in the desktop
+app's built-in browser alike. The account is not signed out; the tool itself
+declines the site. That removes step 4 and the images in step 5. Steps 1–3
+still run, but they can only make stubs with no lines or prices, so the
+overnight task now holds each new Amazon order as a rider under
+`chrome-ext-blocks-amazon-1205` in the decision queue.
+
+Ruled out: routing around the block with a third-party browser plugin or
+another browser. It is a safety restriction, and an unvetted plugin would drive
+a browser that holds saved payment details.
+
+The case for lifting it is written up as the Claude Doc "Amazon order history
+and our InvenTree workflow".
+
+## The stand-in since 2026-12-14
+
+Amazon's own data export (Account → Request Your Information → Your Orders)
+carries the same per-item facts as the order page. Every week or two:
+
+1. Download the export into `~/Downloads`. It holds addresses and payment
+   types, so it never enters this repo.
+2. `python3 -I scripts/amazon_export.py candidates "<export dir>" --since <date>`
+   on the laptop writes `~/Documents/amazon-exports/decisions-<date>.json`.
+3. Fill in the decisions: each order in/out; each new part a name, category,
+   pack size, and a `dup_ok` reason on any duplicate hit.
+4. `itq push` it to `/tmp/amazon_decisions.json`, then
+   `itq run scripts/amazon_po_create.py /tmp/amazon_decisions.json` (dry run),
+   then `--commit`. On "database is locked", re-run.
+5. Receive as in step 6 above.
+
+Details and traps: `docs/TRAPS.md`, "The importer (built and first run
+2026-12-14)" and "Stand-in SKUs swapped for ASINs".

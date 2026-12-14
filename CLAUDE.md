@@ -13,6 +13,7 @@ it exists so each session starts where the last one ended.**
 | Bagging / physical handling | `docs/TECHNIQUES.md` |
 | "do we own one?" / buying a tool | `scripts/trip.py where <terms>` — it may be at the other site |
 | Moving things between SLN and LRD | `docs/TECHNIQUES.md` — `trip.py` for tools, `florida.py` for consumables |
+| Amazon orders → POs | `docs/AMAZON-PO-WORKFLOW.md` — the overnight flow, what broke 2026-12-05, the export stand-in |
 
 ## How to run things
 
