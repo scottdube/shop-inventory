@@ -130,6 +130,10 @@ order), and whether the 5% shows on a statement.
      with next steps". So submitting it is reasonable if no seller role is
      ticked and the Use Cases box asks outright for the Amazon Business
      Analytics role (Reporting API). The questionnaire is the second route.
+     **Measured 2026-12-14: Register refuses with no role ("Please select at
+     least one role").** So the form cannot carry the request; saved as a
+     draft, and the request goes through the questionnaire and an SPP Support
+     case instead.
    - The profile's security questions ask for a written incident response
      plan (roles, review every 6 months, Amazon told within 24 h). One was
      written 2026-12-14 as a private Claude Doc, kept out of this public repo.
