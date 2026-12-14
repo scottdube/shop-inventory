@@ -129,7 +129,12 @@ order), and whether the 5% shows on a statement.
      Profile" for "Amazon Services APIs", and says submitting opens "a case
      with next steps". So submitting it is reasonable if no seller role is
      ticked and the Use Cases box asks outright for the Amazon Business
-     Analytics role (Reporting API). The questionnaire is the second route. Tick none of them: a buyer
+     Analytics role (Reporting API). The questionnaire is the second route.
+   - The profile's security questions ask for a written incident response
+     plan (roles, review every 6 months, Amazon told within 24 h). One was
+     written 2026-12-14 as a private Claude Doc, kept out of this public repo.
+     Its review recurs every 6 months on Scott's calendar from 2027-06-14
+     (email reminder the day before). Tick none of them: a buyer
      asking for seller roles misdescribes the app. The docs say Business roles
      are assigned by the Amazon Business team after the onboarding
      questionnaire (pulse.amazon, linked from docs.business.amazon.com
