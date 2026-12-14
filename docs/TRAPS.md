@@ -2500,6 +2500,16 @@ vendor at once.
 **Rule 3 still applies.** The order list contains medical items. Any harvester
 must redact them by seller before anything is written or logged.
 
+**Update 2026-12-14 — Shop no longer itemises Amazon.** `shop.app` now
+redirects to `shop.com`, still signed in, and the order history lists Amazon
+orders up to the same day. But an Amazon order's detail page
+(`shop.com/orders/<id>`) carries only the Amazon order number and delivery
+status, then ads: no line items, no prices. The list rows for Amazon show no
+item count either; Shopify-merchant orders still show one. So with amazon.com
+refused by the browser tool since 12-05, Shop is **not** the replacement
+source for Amazon line items. Whether the August `Hi-Link` title above came
+from an Amazon order is unknown.
+
 ## It is 2 contradictions, not 3 — and they point the OTHER way
 
 Fourth wrong number about this one field in 48 hours, and the same root each
