@@ -121,6 +121,15 @@ order), and whether the 5% shows on a statement.
      only **Build applications that use SP APIs**. Amazon's register page says
      to avoid "Offer services", which registers a Service Provider account for
      firms that serve sellers. (Scott reached this screen 2026-12-14.)
+   - **Trap, 2026-12-14:** the profile form's Roles list holds only *seller*
+     roles (Product Listing, Pricing, Inventory and Order Tracking...). There
+     is no Amazon Business Analytics role in it. Tick none of them: a buyer
+     asking for seller roles misdescribes the app. The docs say Business roles
+     are assigned by the Amazon Business team after the onboarding
+     questionnaire (pulse.amazon, linked from docs.business.amazon.com
+     onboarding-overview); "You cannot self-select Amazon Business API roles".
+     Also from the register page: in Amazon Business settings, give the
+     developer's email the **Tech** user role (an account role, not an API role).
    - verify identity with a photo ID, proof of address, and a live video call
      with an Amazon associate;
    - submit the developer profile and the access form (DRAF), asking for the
