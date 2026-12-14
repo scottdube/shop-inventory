@@ -85,3 +85,29 @@ carries the same per-item facts as the order page. Every week or two:
 
 Details and traps: `docs/TRAPS.md`, "The importer (built and first run
 2026-12-14)" and "Stand-in SKUs swapped for ASINs".
+
+## Option researched, not adopted: an Amazon Business account (2026-12-14)
+
+From web search on 2026-12-14, not tried on an account; recheck the sign-up
+page before relying on any of it.
+
+- **A separate business account, not a conversion.** Amazon keeps prompting to
+  convert the personal account. Don't: the Business Acceptable Use Policy says
+  business purposes only, no personal or household buying, and converting would
+  carry the household history across. The free route is a NEW business account
+  under a different email, with the existing Prime membership linked to it,
+  which gives **Business Prime Duo free** (one user, Prime shipping).
+- **Catalog:** the same physical goods. Digital content (Kindle, Prime Video,
+  Audible, music, software), gift cards and some services are limited on
+  business payment methods; none of that is shop stock.
+- **What it would fix:** Business Analytics → Reports → Orders downloads a CSV
+  on demand, at line level (Order ID, ASIN, item quantity, item net total, about
+  70 selectable columns). No day-long wait like Request Your Information, and
+  only shop orders in it, so the in/out classification mostly goes away.
+  Scheduled or emailed delivery of that report: not found.
+- **The API is not a fit.** The Reporting API returns line items with ASIN and
+  unit price, but access means developer registration with identity documents
+  and approval, built for procurement-system vendors. Rejected as far too much
+  for one buyer when the CSV carries the same fields.
+- **If adopted:** `amazon_export.py` would need a second loader for the
+  Business Analytics column names; check the ASIN column comes through as text.
