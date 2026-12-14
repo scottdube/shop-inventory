@@ -123,7 +123,9 @@ order), and whether the 5% shows on a statement.
      firms that serve sellers. (Scott reached this screen 2026-12-14.)
    - **Trap, 2026-12-14:** the profile form's Roles list holds only *seller*
      roles (Product Listing, Pricing, Inventory and Order Tracking...). There
-     is no Amazon Business Analytics role in it. Tick none of them: a buyer
+     is no Amazon Business Analytics role in it, and none in the
+     restricted list at the bottom either (checked to the end of the form).
+     Do not submit that form. Tick none of them: a buyer
      asking for seller roles misdescribes the app. The docs say Business roles
      are assigned by the Amazon Business team after the onboarding
      questionnaire (pulse.amazon, linked from docs.business.amazon.com
