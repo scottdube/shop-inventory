@@ -107,9 +107,16 @@ business orders' mail comes from the same senders (check on the first business
 order), and whether the 5% shows on a statement.
 
 **Two ways to stop exporting by hand, in the order to try them:**
-1. *Business Analytics, scheduled report.* If a report can be scheduled to arrive
-   by email as a CSV, the Gmail side can collect it with no download at all. Not
-   seen yet: look in Business Analytics, not in System integrations.
+1. *Business Analytics, scheduled report.* **Not available** (Amazon's own
+   business help, pasted by Scott 2026-12-14): Orders, Reconciliation, Returns,
+   Refunds and Shipments reports are generated and downloaded by hand as CSV;
+   there is no scheduled delivery. Gemini's "automated CSV schedules" was wrong.
+   What's left is the Amazon Business APIs (the help points there too). A script
+   that *pulls* orders over an official API needs no exposed endpoint; whether a
+   one-shop business can register its own private app is **unverified**.
+   The Business Analytics Orders CSV is not the personal "Your Orders" export:
+   the watcher matches only `Your Orders*`, and the importer has never seen the
+   business columns. It needs one real file before either can read it.
 2. *E-invoicing* (Business settings > System integrations). Amazon sends each
    invoice to a URL of ours. The setup page asks for testing and production
    URLs, recipient credentials and an invoice data standard, so it needs an
