@@ -125,7 +125,12 @@ page before relying on any of it.
   on demand, at line level (Order ID, ASIN, item quantity, item net total, about
   70 selectable columns). No day-long wait like Request Your Information, and
   only shop orders in it, so the in/out classification mostly goes away.
-  Scheduled or emailed delivery of that report: not found.
+  Scheduled or emailed delivery of that report: not found. Gemini (relayed by
+  Scott 2026-12-14) says Order History Reports have "automated CSV schedules";
+  a second search found only the fixed monthly spend-summary email, so this is
+  unverified. Check the Reports screen for a Schedule option if the account is
+  ever opened. If it emails a CSV, the export watch can take it from Gmail and
+  the manual download goes away.
 - **The API is not a fit.** The Reporting API returns line items with ASIN and
   unit price, but access means developer registration with identity documents
   and approval, built for procurement-system vendors. Rejected as far too much
