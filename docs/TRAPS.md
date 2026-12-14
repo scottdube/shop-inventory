@@ -2510,6 +2510,24 @@ refused by the browser tool since 12-05, Shop is **not** the replacement
 source for Amazon line items. Whether the August `Hi-Link` title above came
 from an Amazon order is unknown.
 
+**The replacement is Amazon's own data export (measured 2026-12-14).** Scott
+requested Account > Request Your Information > "Your Orders"; it arrived the
+same morning as a folder `Your Orders-2/`. `Your Amazon Orders/Order History.csv`
+has one row per item: `Order ID`, `Order Date` (ISO, Z), `ASIN`, untruncated
+`Product Name`, `Original Quantity`, `Unit Price`, `Unit Price Tax`,
+`Total Discounts`, `Shipment Status`, `Order Status` (Closed/Cancelled),
+carrier + tracking. 3,365 rows, 2,870 orders, through the day before delivery.
+Checked against InvenTree: **116 of 117 Amazon POs matched by order ID, no
+ASIN on a PO missing from its export order, no priced line disagreeing** (the
+6 apparent differences are per-piece prices, export unit price / pack, e.g.
+16.99 / 4 = 4.2475). 26 old lines still carry placeholder SKUs
+(`<order id>-<n>`) where the export has the real ASIN. **No Amazon PO has been
+created since 2026-12-05**; the export shows 12 non-cancelled orders since
+then with none. Other files: `Refund Details.csv`, `Returns Status.csv`,
+`Replacement Orders.csv`, and per-order invoice PDFs. **Never commit the export:
+it carries shipping/billing addresses and payment types, and this repo is
+public.** Keep it outside the repo.
+
 ## It is 2 contradictions, not 3 — and they point the OTHER way
 
 Fourth wrong number about this one field in 48 hours, and the same root each
