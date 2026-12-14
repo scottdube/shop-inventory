@@ -495,8 +495,21 @@ prefix**. That is enough to match against a known part and not enough to
 identify an unknown one. Contrast JLCPCB, whose shipping notifications list
 gerber name and quantity in full — see `docs/jlcpcb-boards.md`.
 
+**Update 2026-12-14 — the seller-feedback mail's HTML body has the full title
+and the ASIN.** `marketplace-messages@amazon.com` "will you rate your
+transaction" for held order 113-1377789-9812262 (SEZO WS2812B strip): its
+*plaintext* body names only the seller, but the *HTML* body (Gmail
+`FULL_CONTENT`) carries the untruncated product title, `orderID=` in every
+star link, and `/dp/<ASIN>` on the product image. No price. With amazon.com
+refused by the browser since 12-05, this is the one mail that identifies an
+itemless "Ordered 1 item: <category>" order — read it as HTML. It arrives only
+for third-party sellers (FBA included) and only after delivery, so Amazon-sold
+items never get one. Whether 2026-08 mails also had it in HTML is unknown (only
+plaintext was read then).
+
 Practical consequences:
-- Do not expect a backfill job to recover full product names from mail.
+- Do not expect a backfill job to recover full product names from mail
+  (except via the seller-feedback HTML above, third-party sellers only).
 - A truncated prefix is still a usable search key — `Zeelo GT2 Timing Belt 9mm`
   was enough to establish the shop runs GT2 with 9mm belt.
 - The full title lives on the order page, which is behind bot detection. Drive
