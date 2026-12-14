@@ -2552,6 +2552,30 @@ after four orders: the server or worker was writing at the same moment. The
 per-order transaction rolled the fifth back cleanly (no orphan part) and a
 plain re-run finished the rest. So: on a lock, re-run; don't hand-repair.
 
+**Stand-in SKUs swapped for ASINs (2026-12-14, `scripts/amazon_sku_swap_1214.py`).**
+Old importers keyed Amazon supplier parts on `<order id>-<part pk>`,
+`ORDER-...`, `AMZ-...`, a vendor code or `<ASIN>-<suffix>`; the ASIN lookup in
+`amazon_po_create.py` cannot find those, so a reorder would have made a
+duplicate. 22 swapped to the export's ASIN, 3 merged into a supplier part that
+already carried it (sp 540 → 77, 549 → 137, 685 → 753; line and stock moved,
+stand-in deactivated, not deleted). Leftovers on purpose: the nine `X00...`
+SKUs are Amazon FNSKU bag-label barcodes (real, scannable), sp 586 is the KF301
+50-pc assortment split across two parts, and sp 541 waits on parts 58 and 62
+being merged: the same ESP32 board, one ASIN, one bin (B3-R6C3).
+
+Five swaps found **lines booked in pieces** (5 @ $1.998) where Amazon sold one
+5-pack at $9.99, with `pack_quantity` 1. House convention, from
+`plugins/receiving/engine.py`: **line quantity counts packs and line price is
+per pack**; receipt multiplies and divides. They were converted to 1 pack at
+the unit price, pack fixed with `.save()`, line total unchanged and the stock
+rows untouched (their per-piece prices were already right). Left alone, the
+ASIN would have matched that pack-1 supplier part on the next reorder and
+booked 1 piece for a 5-pack.
+
+Still wrong, needs a count from a person: PO-0137 FR-4 (sp B01MCVLDDZ, pack
+10) holds stock 1 at $6.99, received before the pack was set; PO-0021
+squeegees (pack 2) hold 2 at $9.99 each instead of $4.995.
+
 Rejected: reading the export inside the overnight run. The export is requested
 by hand and arrives by email, so an unattended job cannot fetch it, and
 classification of a household-looking order still needs Scott. It replaces the
