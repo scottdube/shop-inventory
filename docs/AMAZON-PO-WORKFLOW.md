@@ -112,8 +112,31 @@ order), and whether the 5% shows on a statement.
    Refunds and Shipments reports are generated and downloaded by hand as CSV;
    there is no scheduled delivery. Gemini's "automated CSV schedules" was wrong.
    What's left is the Amazon Business APIs (the help points there too). A script
-   that *pulls* orders over an official API needs no exposed endpoint; whether a
-   one-shop business can register its own private app is **unverified**.
+   that *pulls* orders over an official API needs no exposed endpoint.
+   **Private app: it exists (checked 2026-12-14, docs.business.amazon.com FAQ,
+   onboarding, roles, Reporting API, refresh-token pages).** The FAQ defines a
+   private app as one "available only to your organization and is self-authorized".
+   The path, all of it Scott's to do:
+   - register on the Solution Provider Portal;
+   - verify identity with a photo ID, proof of address, and a live video call
+     with an Amazon associate;
+   - submit the developer profile and the access form (DRAF), asking for the
+     **Amazon Business Analytics** role. Roles are assigned, not self-selected.
+     Amazon approves or denies, with **no stated timeline**, and a denied
+     profile can be resubmitted.
+   Then the account admin consents once (OAuth code, good for 5 minutes),
+   which gives a refresh token. Access tokens last 1 hour. Up to 10 apps;
+   no fee or minimum spend is stated anywhere read.
+   The Reporting API orders data (`getOrdersByOrderDate` v2021-01-08,
+   `getOrderLineItemReports` v2025-06-09) has order ID, order date, and per
+   line ASIN, title, quantity and unit price. Delivery status is on the
+   shipment, not the line. 100 rows a page, a window of at most 366 days.
+   That is more than the personal export gives (ASIN and line price), with
+   no download. It covers **business-account orders only**, so personal
+   orders still need the export.
+   **Not known:** whether a one-shop private app gets approved (the
+   questionnaire asks about "the customers you serve"), and how long review
+   takes.
    The Business Analytics Orders CSV is not the personal "Your Orders" export:
    the watcher matches only `Your Orders*`, and the importer has never seen the
    business columns. It needs one real file before either can read it.
