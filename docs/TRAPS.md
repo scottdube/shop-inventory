@@ -12557,3 +12557,12 @@ next export's decisions file as `?`. Found testing the export watch: order
 `amazon_export_watch.py` marks any order declined in an earlier
 `decisions-*.json` as out, so only really new orders reach Scott. Keep old
 decisions files in `~/Documents/amazon-exports/`; they are the memory of what was declined.
+
+## One Amazon shipping mail can name two orders (2026-12-14)
+
+The "Delivered 3 items" mail of 2026-12-12 printed `Order # 113-2762006-4452204`
+(PO-0325, 2 lines) in its text and `orderId=113-1377789-9812262` (PO-0324, 1 line)
+only in its tracking link. The shipped mail of 12-13 did the same with PO-0327 and
+PO-0330. One box, two orders. Reading only the "Order #" line drops the second PO.
+`amazon_ship_events.py` takes every order number in the mail. Also: the only
+picture in a delivered mail is the porch photo, not the product.

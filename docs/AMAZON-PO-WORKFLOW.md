@@ -161,8 +161,9 @@ whether returns and arrival sensing still work.
 | New Amazon orders → POs with lines and prices | order-details page in Chrome | **Lost**; export stand-in (above) |
 | Returns and refunds (`amazon-refund-watch`) | Gmail, `return@amazon.com`, by order number | **Unaffected** |
 | Arrival / receiving | a person, BinScan `/receive` | **Unaffected**; never automated |
-| Overdue check (BinScan Pending: > 3 days past `target_date`, nothing received) | `target_date` on the PO | **Blind for Amazon**: export-made POs carry no `target_date`, so a box that never comes is never flagged. The export has `Ship Date` and `Shipment Status`; Amazon's shipped/delivered mail is in Gmail. Neither is used yet |
-| Product images (overnight enrich) | `amazon.com/dp/<ASIN>` in Chrome, then curl the image CDN | **Lost** for new Amazon parts |
+| Overdue check (BinScan Pending: > 3 days past `target_date`, nothing received) | `target_date` on the PO | Was blind for Amazon (export POs have no `target_date`). **Fixed 2026-12-14:** the export watch reads Amazon's shipped mail in Gmail and sets `target_date` from "Arriving ..." (`scripts/amazon_ship_events.py`) |
+| "Delivered, not received" | Amazon's delivered mail in Gmail | **New 2026-12-14:** one email per PO whose box was delivered while the PO is still open; remembered in PO metadata `amazon_mail`, so never repeated |
+| Product images (overnight enrich) | `amazon.com/dp/<ASIN>` in Chrome, then curl the image CDN | **Lost** for new Amazon parts. Not in the mail either (checked 2026-12-14): the shipped mail has no item picture, and the one picture in the delivered mail is the porch photo of the box (a presigned link that expires in 3 days, no ASIN). The export has no image column |
 | Listing facts for part notes (specs, pack sizes from the title) | product page | **Lost**; the export title is all that is left |
 
 Gift cards: a balance belongs to the one account it was redeemed on, and
