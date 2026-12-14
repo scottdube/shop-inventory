@@ -119,3 +119,16 @@ page before relying on any of it.
   for one buyer when the CSV carries the same fields.
 - **If adopted:** `amazon_export.py` would need a second loader for the
   Business Analytics column names; check the ASIN column comes through as text.
+
+## Ruled out: `inventree-amazon-plugin` (checked 2026-12-14)
+
+The only InvenTree plugin for Amazon (Jackymancs4/inventree-amazon-plugin,
+PyPI, 2 stars, 16 commits written over 2024-04-22..25, untouched since) imports
+the same personal data export as `amazon_export.py`, not live Amazon data.
+Rejected: it reads columns by position from the 2024 export layout, imports
+`SupplierPart` from `part.models` (it lives in `company.models` on our v1.6.1,
+so it would not load), keeps no pack size, does no in/out classification, no
+duplicate check and no personal-item filter, and creates POs straight from
+every row. Our importer already does each of those. InvenTree's own
+`SupplierMixin` (PR #9761, 1.0) is a framework for supplier-API plugins and
+ships no supplier, Amazon included.
