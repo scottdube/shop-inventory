@@ -2560,8 +2560,21 @@ duplicate. 22 swapped to the export's ASIN, 3 merged into a supplier part that
 already carried it (sp 540 → 77, 549 → 137, 685 → 753; line and stock moved,
 stand-in deactivated, not deleted). Leftovers on purpose: the nine `X00...`
 SKUs are Amazon FNSKU bag-label barcodes (real, scannable), sp 586 is the KF301
-50-pc assortment split across two parts, and sp 541 waits on parts 58 and 62
-being merged: the same ESP32 board, one ASIN, one bin (B3-R6C3).
+50-pc assortment split across two parts. sp 541 followed the same day, inside
+the merge of parts 58 → 62 below.
+
+**Parts 58 and 62 were one ESP32 3-pack counted twice (merged 2026-12-14,
+`scripts/merge_esp32_58_62_1214.py`).** One Amazon order, one ASIN, one bin.
+On 2026-08-19 the same two boards in B3-R6C3 were counted "in hand: 2" onto
+both parts, so after the desklrd pull the bin read 3 and held 1. Survivor 62
+(PO, stock rows, desklrd citations); 58's duplicate row zeroed, not summed.
+A duplicate part is a duplicate COUNT until shown otherwise: summing the stock
+on merge would have made the lie permanent.
+
+**`take_stock()` down to zero DELETES the row** (`delete_on_deplete`), which
+kills a merge receipt. The first commit raised `DoesNotExist` on the re-read
+and the atomic block rolled everything back. Zero a row you mean to keep with a
+queryset `.update(quantity=0)` plus `add_tracking_entry(STOCK_REMOVE, ...)`.
 
 Five swaps found **lines booked in pieces** (5 @ $1.998) where Amazon sold one
 5-pack at $9.99, with `pack_quantity` 1. House convention, from
