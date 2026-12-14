@@ -150,3 +150,21 @@ duplicate check and no personal-item filter, and creates POs straight from
 every row. Our importer already does each of those. InvenTree's own
 `SupplierMixin` (PR #9761, 1.0) is a framework for supplier-API plugins and
 ships no supplier, Amazon included.
+
+## What else the block took (audit 2026-12-14)
+
+Read from the scheduled tasks' prompts and the BinScan doc, after Scott asked
+whether returns and arrival sensing still work.
+
+| Process | Source | Since 2026-12-05 |
+|---|---|---|
+| New Amazon orders → POs with lines and prices | order-details page in Chrome | **Lost**; export stand-in (above) |
+| Returns and refunds (`amazon-refund-watch`) | Gmail, `return@amazon.com`, by order number | **Unaffected** |
+| Arrival / receiving | a person, BinScan `/receive` | **Unaffected**; never automated |
+| Overdue check (BinScan Pending: > 3 days past `target_date`, nothing received) | `target_date` on the PO | **Blind for Amazon**: export-made POs carry no `target_date`, so a box that never comes is never flagged. The export has `Ship Date` and `Shipment Status`; Amazon's shipped/delivered mail is in Gmail. Neither is used yet |
+| Product images (overnight enrich) | `amazon.com/dp/<ASIN>` in Chrome, then curl the image CDN | **Lost** for new Amazon parts |
+| Listing facts for part notes (specs, pack sizes from the title) | product page | **Lost**; the export title is all that is left |
+
+Gift cards: a balance belongs to the one account it was redeemed on, and
+nothing found says a personal balance can pay on an Amazon Business account.
+Redeem gift cards on the personal account until that is tested.
