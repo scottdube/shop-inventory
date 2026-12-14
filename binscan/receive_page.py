@@ -109,9 +109,21 @@ async function commit(){const keep=PLAN.lines.filter(l=>l.packs>0);if(!keep.leng
   msg('[..] booking…');let rc;try{rc=await jpost('/api/receive/commit',{plan:Object.assign({},PLAN,{lines:keep})})}catch(e){msg('[XX] '+esc(e.message)+' - nothing booked','bad');return}
   RECEIPT=rc;msg('[OK] booked','ok');
   let h='<div class="card"><b>'+esc(rc.reference)+'</b> → '+(rc.status===30?'<span class="ok">[OK] CLOSED</span>':'<span class="warnc">[!!] still open - lines outstanding</span>');
-  rc.lines.forEach(l=>{h+='<div class="line">'+l.pieces+' pieces @ $'+l.unit+' → '+esc(l.dest_path)+' <a href="'+esc(l.url)+'">stock '+l.stock+'</a> '+(l.created?'(new row)':'(merged, was '+l.before_qty+')')+'</div>'});
+  rc.lines.forEach(l=>{const pl=(PLAN.lines.find(x=>x.line===l.line)||{});h+='<div class="line">'+(pl.name?'<div>'+esc(pl.name)+'</div>':'')+l.pieces+' pieces @ $'+l.unit+' → '+esc(l.dest_path)+' <a href="'+esc(l.url)+'">stock '+l.stock+'</a> '+(l.created?'(new row)':'(merged, was '+l.before_qty+')')+
+    (pl.part?'<div class="row"><label class="chip" style="display:inline-block;background:#333;padding:8px 12px;border-radius:10px;font-size:15px">photo<input type="file" accept="image/*" capture="environment" style="display:none" onchange="snap(this,'+pl.part+','+JSON.stringify(rc.reference).replace(/"/g,'&quot;')+','+l.line+')"></label><span class="muted" id="ph'+l.line+'"></span></div>':'')+'</div>'});
+  h+='<div class="muted">photo: one unit, label upright, filling the frame</div>';
   h+='<div class="row"><button class="warn" id="undoBtn" onclick="undo()">Undo</button><span class="muted" id="undoLeft"></span></div><div class="row"><button class="chip" onclick="goingBack()">going back (return requested)</button></div></div>';
   $('out').innerHTML=h;const until=new Date(rc.undo_until).getTime();clearInterval(UNDO_T);UNDO_T=setInterval(()=>{const s=Math.floor((until-Date.now())/1000);if(s<=0){clearInterval(UNDO_T);$('undoBtn').disabled=true;$('undoLeft').textContent='undo window closed - use binscan_undo.py';return}$('undoLeft').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+' left'},1000)}
+async function shrink(file){ // phone photos are 3-5 MB HEIC/JPEG; send a 1600 px JPEG
+  const img=await new Promise((ok,bad)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=bad;i.src=URL.createObjectURL(file)});
+  const k=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight));const c=document.createElement('canvas');
+  c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  URL.revokeObjectURL(img.src);return await new Promise(ok=>c.toBlob(ok,'image/jpeg',0.85))}
+async function snap(inp,part,po,line){const f=inp.files[0];if(!f)return;const out=$('ph'+line);out.innerHTML=' [..] sending…';
+  try{const b=await shrink(f);const fd=new FormData();fd.append('part',part);fd.append('po',po);fd.append('photo',b,'photo.jpg');
+    const r=await fetch('/api/receive/photo',{method:'POST',body:fd});const d=await r.json();if(!r.ok)throw new Error(d.error||r.status);
+    out.innerHTML=' <span class="ok">[OK] '+(d.mode==='image'?'now the part picture':'added to the part (it had a picture already)')+'</span>'}
+  catch(e){out.innerHTML=' <span class="bad">[XX] '+esc(e.message)+'</span>'}inp.value=''}
 async function undo(){msg('[..] undoing…');try{const u=await jpost('/api/receive/undo',{receipt:RECEIPT});msg('[OK] undone - '+esc(u.reference)+' back to status '+u.status,'ok');$('out').innerHTML=''}catch(e){msg('[XX] '+esc(e.message),'bad')}}
 async function goingBack(){const c=RECEIPT;if(!c)return;msg('[..] marking going back…');try{const d=await jpost('/api/receive/going-back',{po:c.po});msg('[OK] '+esc(d.action)+' - '+esc(d.reference),'ok')}catch(e){msg('[XX] '+esc(e.message),'bad')}}
 async function loadPending(){const r=await fetch('/api/receive/pending?site='+(SITE||''));const d=await r.json();$('pcount').textContent=d.items.length?'('+d.items.length+')':'';

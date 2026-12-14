@@ -4363,6 +4363,63 @@ async def api_receive_commit(payload: dict):
     return d
 
 
+@app.post("/api/receive/photo")
+async def api_receive_photo(part: int = Form(...), po: str = Form(""),
+                            photo: UploadFile = File(...)):
+    """A phone photo of a part just received. Since 2026-12-05 the Amazon product page
+    (the only source of Amazon product pictures; the shipping mail carries none) is out of
+    reach, so the photo is taken at the bench when the box is open.
+
+    No image yet -> it becomes Part.image (the thumbnail). Already has one -> attached to
+    the part instead, never replacing a picture someone chose. Both read back."""
+    if not WRITES_ON:
+        return JSONResponse({"error": "writes are off (BINSCAN_WRITES)"}, status_code=403)
+    raw = await photo.read()
+    media = photo.content_type or "image/jpeg"
+    if media not in ("image/jpeg", "image/png", "image/webp"):
+        return JSONResponse({"error": f"unsupported image type {media}"}, status_code=400)
+    if not raw or len(raw) > 15_000_000:
+        return JSONResponse({"error": f"photo is {len(raw)} bytes"}, status_code=400)
+    stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+    shot = f"receive-photo-{part}-{stamp}.jpg"
+    (SHOTS / shot).write_bytes(raw)
+    hdr = {"Authorization": f"Token {IT_TOKEN}"}
+    before = _it_get_raw(f"part/{part}/")
+    if not before:
+        return JSONResponse({"error": f"part {part} not readable"}, status_code=502)
+    fname = f"part{part}-{stamp}.jpg"
+    try:
+        if not before.get("image"):
+            r = httpx.patch(f"{INVENTREE}/api/part/{part}/", headers=hdr,
+                            files={"image": (fname, raw, media)}, timeout=60)
+            mode = "image"
+        else:
+            r = httpx.post(f"{INVENTREE}/api/attachment/", headers=hdr,
+                           data={"model_type": "part", "model_id": str(part),
+                                 "comment": f"received {datetime.date.today()} {po}".strip()},
+                           files={"attachment": (fname, raw, media)}, timeout=60)
+            mode = "attachment"
+    except Exception as e:  # noqa: BLE001
+        return JSONResponse({"error": str(e)[:200]}, status_code=502)
+    if r.status_code >= 400:
+        return JSONResponse({"error": f"{r.status_code}: {r.text[:200]}"}, status_code=502)
+    body = r.json() if r.content else {}
+    if mode == "image":
+        after = _it_get_raw(f"part/{part}/") or {}
+        if not after.get("image"):
+            return JSONResponse({"error": "image did not stick (read back empty)"}, status_code=502)
+        stored = after["image"]
+    else:
+        stored = body.get("attachment") or ""
+        if not body.get("pk"):
+            return JSONResponse({"error": "attachment not created"}, status_code=502)
+    log_append({"id": uuid.uuid4().hex[:8], "kind": "receive-photo",
+                "at": datetime.datetime.now().isoformat(timespec="seconds"),
+                "part": part, "po": po, "mode": mode, "shot": shot, "stored": stored,
+                "attachment_pk": body.get("pk") if mode == "attachment" else None})
+    return {"part": part, "mode": mode, "stored": stored, "name": before.get("name", "")}
+
+
 @app.post("/api/receive/undo")
 async def api_receive_undo(payload: dict):
     if not WRITES_ON:

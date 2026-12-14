@@ -1044,6 +1044,16 @@ location, and closes the order when nothing is outstanding. **Undo** for 10
 minutes. Every match, receive and undo is a `log.jsonl` row (`receive-match`,
 `receive`, `receive-undo`, `receive-unsettled`, `receive-going-back`).
 
+**Photo after booking (2026-12-14).** Each line on the receipt card has a
+*photo* button (camera). The page shrinks the shot to a 1600 px JPEG and posts
+it to `/api/receive/photo`: a part with no picture gets it as `Part.image`, and a
+part that already has one gets it as an attachment ("received <date> <PO>"),
+never replacing a chosen picture. Both read back; the original is kept in
+`shots/receive-photo-<part>-<stamp>.jpg` and logged as `receive-photo`. Why: since
+2026-12-05 the Amazon product page, the only source of Amazon product pictures,
+is out of reach (the shipping mail has none, see `AMAZON-PO-WORKFLOW.md`). Frame
+one unit, label upright, filling the frame.
+
 Pending tab: `[NEEDS-DECISION]` questions the returns automation parked,
 orders > 3 days past `target_date` with nothing received, and matches you
 closed without choosing.
