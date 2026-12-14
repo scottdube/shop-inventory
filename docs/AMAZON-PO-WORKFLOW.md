@@ -100,6 +100,14 @@ page before relying on any of it.
 - **Catalog:** the same physical goods. Digital content (Kindle, Prime Video,
   Audible, music, software), gift cards and some services are limited on
   business payment methods; none of that is shop stock.
+- **Rewards (unverified, 2026-12-14 search):** the personal Prime Visa's 5%
+  is listed for Amazon.com, Whole Foods, Fresh and Chase Travel; no source
+  puts Amazon Business purchases in that list. The business equivalents that
+  name Amazon Business at 5% are the Prime Business Card (U.S. Bank) and the
+  Amazon Business American Express Card, Prime membership on a linked account
+  counting. Shop with Points (paying with card points) on a business account:
+  nothing found either way. Shop is a state-registered business (Scott,
+  2026-12-14), so eligibility is not the question.
 - **What it would fix:** Business Analytics → Reports → Orders downloads a CSV
   on demand, at line level (Order ID, ASIN, item quantity, item net total, about
   70 selectable columns). No day-long wait like Request Your Information, and
