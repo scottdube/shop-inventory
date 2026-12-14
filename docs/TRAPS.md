@@ -2528,6 +2528,35 @@ then with none. Other files: `Refund Details.csv`, `Returns Status.csv`,
 it carries shipping/billing addresses and payment types, and this repo is
 public.** Keep it outside the repo.
 
+**The importer (built and first run 2026-12-14).** Three steps; the person
+stays in the loop at step 2 because the classification is the part that needs
+judgement:
+
+1. `python3 -I scripts/amazon_export.py candidates "<export dir>" --since YYYY-MM-DD`
+   on the laptop. It keeps only safe fields, drops medical/personal lines
+   (count only), skips cancelled orders, asks the Mini what is already there
+   (`amazon_known.py`), and writes `~/Documents/amazon-exports/decisions-<date>.json`.
+   It refuses a path inside the repo.
+2. Fill the decisions file: every order `in`/`out`, every new part a canonical
+   name, category, pack and (on any dedup hit) a `dup_ok` reason. Any `?` left
+   stops step 3.
+3. `itq push` it to `/tmp/amazon_decisions.json`, then
+   `itq run scripts/amazon_po_create.py /tmp/amazon_decisions.json` (dry run),
+   then `--commit`. One transaction per order; an order whose PO already has
+   lines is skipped, so a re-run is safe.
+
+First run: PO-0320..0330 (11 orders, the 12-07..12-13 backlog), the SSD
+declined, PO-0318's missing price filled from the export. **The first
+`--commit` died mid-run on `sqlite3 OperationalError: database is locked`**
+after four orders: the server or worker was writing at the same moment. The
+per-order transaction rolled the fifth back cleanly (no orphan part) and a
+plain re-run finished the rest. So: on a lock, re-run; don't hand-repair.
+
+Rejected: reading the export inside the overnight run. The export is requested
+by hand and arrives by email, so an unattended job cannot fetch it, and
+classification of a household-looking order still needs Scott. It replaces the
+Chrome step for backlog, not the nightly loop.
+
 ## It is 2 contradictions, not 3 — and they point the OTHER way
 
 Fourth wrong number about this one field in 48 hours, and the same root each
