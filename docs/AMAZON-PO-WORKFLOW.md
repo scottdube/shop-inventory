@@ -134,6 +134,10 @@ order), and whether the 5% shows on a statement.
      least one role").** So the form cannot carry the request; saved as a
      draft, and the request goes through the questionnaire and an SPP Support
      case instead.
+     "Add new app client" offers API Type **SP API only** (no Amazon Business
+     API), Production greyed out. Not created: an SP API app cannot reach the
+     Reporting API. Support case opened 2026-12-14 asking how to get the
+     Amazon Business Analytics role; waiting on Amazon.
    - The profile's security questions ask for a written incident response
      plan (roles, review every 6 months, Amazon told within 24 h). One was
      written 2026-12-14 as a private Claude Doc, kept out of this public repo.
