@@ -117,7 +117,10 @@ order), and whether the 5% shows on a statement.
    onboarding, roles, Reporting API, refresh-token pages).** The FAQ defines a
    private app as one "available only to your organization and is self-authorized".
    The path, all of it Scott's to do:
-   - register on the Solution Provider Portal;
+   - register on the Solution Provider Portal. At "Solution Type Setup", tick
+     only **Build applications that use SP APIs**. Amazon's register page says
+     to avoid "Offer services", which registers a Service Provider account for
+     firms that serve sellers. (Scott reached this screen 2026-12-14.)
    - verify identity with a photo ID, proof of address, and a live video call
      with an Amazon associate;
    - submit the developer profile and the access form (DRAF), asking for the
