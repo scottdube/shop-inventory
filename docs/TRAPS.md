@@ -12547,3 +12547,13 @@ dies on a bare int (`'int' object has no attribute 'value'`: it wants a
 taken. **Don't add a "created" entry by hand; make seed scripts re-runnable
 against the row they may already have made** (`pot_magnet_sln_1210.py` refuses
 unless the existing row holds exactly the seeded quantity).
+
+## A declined Amazon order comes back in every export (2026-12-14)
+
+`amazon_export.py candidates` offers every order since `--since` that has no PO.
+An order decided "out" (household, gift) never gets a PO, so it reappears in the
+next export's decisions file as `?`. Found testing the export watch: order
+113-…-8527456, declined that morning, came back undecided an hour later. Fix:
+`amazon_export_watch.py` marks any order declined in an earlier
+`decisions-*.json` as out, so only really new orders reach Scott. Keep old
+decisions files in `~/Documents/amazon-exports/`; they are the memory of what was declined.

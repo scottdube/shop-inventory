@@ -73,9 +73,22 @@ Amazon's own data export (Account → Request Your Information → Your Orders)
 carries the same per-item facts as the order page. Every week or two:
 
 1. Download the export into `~/Downloads`. It holds addresses and payment
-   types, so it never enters this repo.
-2. `python3 -I scripts/amazon_export.py candidates "<export dir>" --since <date>`
-   on the laptop writes `~/Documents/amazon-exports/decisions-<date>.json`.
+   types, so it never enters this repo. **The scheduled task "Amazon export
+   watch" (08:20 and 17:20) emails a reminder once no export has come in for 14
+   days.**
+2. **Automatic since 2026-12-14:** the same task runs
+   `scripts/amazon_export_watch.py check`, which spots a new `Your Orders*`
+   folder or zip, copies just its orders folder to
+   `~/Documents/amazon-exports/export-<stamp>/`, runs
+   `amazon_export.py candidates` with the right `--since` (newest order in the
+   last export minus 7 days), marks orders declined in an earlier decisions file
+   as out, and emails a count with the decisions file's name. State:
+   `~/Documents/amazon-exports/watch-state.json`. By hand it is still
+   `python3 -I scripts/amazon_export.py candidates "<export dir>" --since <date>`.
+   Not automated on purpose: requesting and downloading the export (driving
+   amazon.com is what the block stops; Playwright or IFTTT would be the same
+   thing outside Claude, on an account holding payment methods), and the
+   decisions and `--commit` below (judgment, done with Scott).
 3. Fill in the decisions: each order in/out; each new part a name, category,
    pack size, and a `dup_ok` reason on any duplicate hit.
 4. `itq push` it to `/tmp/amazon_decisions.json`, then
