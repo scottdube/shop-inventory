@@ -125,7 +125,11 @@ order), and whether the 5% shows on a statement.
      roles (Product Listing, Pricing, Inventory and Order Tracking...). There
      is no Amazon Business Analytics role in it, and none in the
      restricted list at the bottom either (checked to the end of the form).
-     Do not submit that form. Tick none of them: a buyer
+     The form's header, though, calls it the general "Solution Provider
+     Profile" for "Amazon Services APIs", and says submitting opens "a case
+     with next steps". So submitting it is reasonable if no seller role is
+     ticked and the Use Cases box asks outright for the Amazon Business
+     Analytics role (Reporting API). The questionnaire is the second route. Tick none of them: a buyer
      asking for seller roles misdescribes the app. The docs say Business roles
      are assigned by the Amazon Business team after the onboarding
      questionnaire (pulse.amazon, linked from docs.business.amazon.com
