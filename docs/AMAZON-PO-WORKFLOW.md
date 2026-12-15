@@ -101,6 +101,21 @@ Details and traps: `docs/TRAPS.md`, "The importer (built and first run
 
 ## Amazon Business account: opened 2026-12-14 (trial)
 
+**Business order confirmations carry the lines (measured 2026-12-14).** The
+first business order's `auto-confirm@amazon.com` mail (subject `Ordered:
+"<title>..."`, order 113-8680195-2318639) has, in the plain-text body, the
+full title, `Quantity:` and a per-line price in USD, plus `On behalf of
+<business name>` after the ship-to line. The ASIN is in the HTML only, inside
+the tracking-wrapped title link (`U=https://business.amazon.com/abredir/dp/<ASIN>`):
+read it out of the mail text, never fetch the link. The personal confirmation
+the day before (order 113-4610439-5117010, "Ordered 1 item: Electronic
+Components") had only a grand total. So for business orders the mail alone
+gives what step 4 used to read off the order page, and "On behalf of" settles
+shop vs household without guessing. Still unknown: whether the line price is
+per unit or the line total when quantity > 1, and how a multi-item order
+lays out. The product image URL is in the mail too, but fetching it is
+fetching a URL from an Amazon email: not done.
+
 Scott opened it the same day, on his current email, so business shipping and
 delivery mail lands in the same Gmail the watch reads. **Not yet checked:** whether
 business orders' mail comes from the same senders (check on the first business
