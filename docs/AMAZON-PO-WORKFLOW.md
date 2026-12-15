@@ -116,6 +116,18 @@ per unit or the line total when quantity > 1, and how a multi-item order
 lays out. The product image URL is in the mail too, but fetching it is
 fetching a URL from an Amazon email: not done.
 
+**Built 2026-12-14: `scripts/amazon_biz_mail.py`.** It takes Gmail `get_thread`
+FULL_CONTENT JSON (the connector saves the ~120 KB result to a file) and writes
+the same decisions file `amazon_po_create.py` already executes, with
+`"source"` naming the email so the PO note says where the prices came from.
+A line with quantity > 1 goes in unpriced (`price_null_ok`) until the price
+basis is measured; then set `PRICE_BASIS` in the script. First PO from it:
+**PO-0331** (UV curing lamp, part #1567, sp #944, $28.49). Both sweep tasks
+(`inventree-overnight-enrich`, `inventree-daytime-sweep`) now run it for
+`"On behalf of"` confirmations instead of holding a rider; in a scheduled run
+the decisions file goes to the scratchpad, because the unattended gate refuses
+writes under `~/Documents`.
+
 Scott opened it the same day, on his current email, so business shipping and
 delivery mail lands in the same Gmail the watch reads. **Not yet checked:** whether
 business orders' mail comes from the same senders (check on the first business

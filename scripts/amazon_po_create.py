@@ -85,7 +85,7 @@ for o in D["orders"]:
         if ln.get("skip"):
             continue
         asin, title = ln["asin"], ln["title"]
-        if ln.get("unit_price") is None:
+        if ln.get("unit_price") is None and not ln.get("price_null_ok"):
             problems.append(f"{oid} {asin}: no unit price in the export")
         if ln.get("price_conflict"):
             problems.append(f"{oid} {asin}: export rows disagree on price {ln['price_conflict']}")
@@ -144,7 +144,8 @@ for p in plan:
                     + (f"\n          dedup hits {e['hits']} -- dup_ok: {ln['part'].get('dup_ok')}" if e["hits"] else ""))
         else:
             what = "??"
-        print(f"     {ln['asin']}  {ln['qty']} x ${ln['unit_price']}  {what}")
+        print(f"     {ln['asin']}  {ln['qty']} x ${ln['unit_price']}  {what}"
+              + (f"\n          UNPRICED: {ln['price_null_ok']}" if ln.get("unit_price") is None else ""))
 for f, li in fills:
     print(f"\nFILL {f['po']} line {li.pk} ({li.part.SKU if li.part else '-'}) <- ${f['unit_price']}  ({f['match']})")
 
@@ -158,7 +159,8 @@ if not args.commit:
 
 # ---------------------------------------------------------------- write, one order per transaction
 made = datetime.date.today().isoformat()
-src = f"Amazon order-history export (decisions file made {D.get('made', '?')})"
+src = f"{D.get('source', 'Amazon order-history export')} (decisions file made {D.get('made', '?')})"
+from_mail = "email" in D.get("source", "")
 for p in plan:
     o = p["o"]
     with transaction.atomic():
@@ -201,18 +203,25 @@ for p in plan:
         disc = sum(ln.get("discount") or 0 for ln, _ in sps)
         note_set(po, (f"Created {made} by amazon_po_create.py from the {src}.\n\n"
                       f"Classified: {o['why']}.\n\n"
-                      f"Line prices are the export's Unit Price per Amazon unit, pre-tax. "
-                      f"Tax ${tax:.2f}; discounts ${disc:.2f}."
+                      + (f"Line prices are the confirmation email's line price per Amazon unit; "
+                         f"email grand total ${o.get('grand_total')}." if from_mail else
+                         f"Line prices are the export's Unit Price per Amazon unit, pre-tax. "
+                         f"Tax ${tax:.2f}; discounts ${disc:.2f}.")
+                      + "".join(f" Line {ln['asin']} UNPRICED: {ln['price_null_ok']}."
+                                for ln, _ in sps if ln.get("unit_price") is None)
                       + (f" ({o['personal_items_dropped']} personal item(s) on this order not recorded.)"
                          if o.get("personal_items_dropped") else "")
                       + "\n\nPLACED, not received."))
         assert note_text(po).startswith("Created"), "PO note did not stick"
         for ln, sp in sps:
+            up = ln.get("unit_price")
             li = PurchaseOrderLineItem(order=po, part=sp, quantity=ln["qty"],
-                                       purchase_price=str(ln["unit_price"]), purchase_price_currency="USD")
+                                       purchase_price=None if up is None else str(up),
+                                       purchase_price_currency="USD")
             li.save()
             li.refresh_from_db()
-            assert float(li.quantity) == ln["qty"] and float(li.purchase_price.amount) == float(ln["unit_price"])
+            assert float(li.quantity) == ln["qty"]
+            assert li.purchase_price is None if up is None else float(li.purchase_price.amount) == float(up)
         po.refresh_from_db()
         print(f"CREATED {po.reference} supplier_ref={po.supplier_reference} lines={po.lines.count()} status={po.status}")
 
