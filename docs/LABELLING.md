@@ -30,6 +30,20 @@ First job at LRD: **`QL810W-172`**, 2026-10-17 14:45, template 11 for part 1057
 Completed in 8 s; the printer showed `processing` mid-job then returned to
 `idle` / `reasons=none`. **Scott confirmed the label clean (QR and text) — move verified end to end.** Before/after check is `scripts/ql810w_state.py`.
 
+**A second QL-810W is at SLN** (Bonjour `BRW08F97E936172`, a different unit from
+LRD's `...935AB3`), reachable only from the **laptop**: queue `QL810W_SLN`, not
+in InvenTree, so `print_part_label.py --print` still goes to LRD. Found
+2026-12-16 when this section's "the printer is at LRD" sent a session to ask
+Scott where to print. For an SLN label: render on the Mini, `itq pull` the PDF,
+then on the laptop
+
+    lp -d QL810W_SLN -o PageSize=Custom.62x18mm -o print-scaling=none label.pdf
+
+(the same options `cups_label` sends; the queue's own default is 29x90). Check the
+roll first with `ipptool -tv ipp://BRW08F97E936172.local./ipp/print
+get-printer-attributes.test | grep media-ready`, which should say `roll_current_62x0mm`.
+First recorded job: `QL810W_SLN-226`, part #1573 (spring kit, L2-D3).
+
 Media is **62 mm × 5 m continuous DK tape**. The printer reports it as
 `62mm / 2.4"` and IPP reports `roll_current_62x0mm`.
 
