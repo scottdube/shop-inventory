@@ -81,7 +81,13 @@
    only -- the full path ("Tooling/Measuring - M...") just ran off the edge --
    and it is truncated here rather than by CSS, which WeasyPrint ignores.
 {% endcomment %}
+{% comment %}
+   Our own part number leads the meta line (Scott 2026-12-16): two look-alike
+   switches bagged in one bin carried only the seller's numbers, and the wrong
+   one's size went into a CAD model. "#747" is what the docs and chat use.
+{% endcomment %}
 <div class='meta'>
+    <b>#{{ part.pk }}</b> &middot;
     {% if part.default_location %}{{ part.default_location.name }}{% if part.category %} &middot; {% endif %}{% endif %}
     {% if part.category %}{{ part.category.name|truncatechars:24 }}{% endif %}
 </div>
