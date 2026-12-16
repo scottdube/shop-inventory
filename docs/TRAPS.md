@@ -2045,6 +2045,15 @@ other two electrolytic kits carry theirs on the location record ("15 values,
 200 pcs"; "Xuansn 270 pcs, 18 values"). This one never had one, so the photo
 resolved the values and left the counts exactly as unknown as before.
 
+### Add the lid up in the script, not in your head
+
+2026-12-16, the 200PC spring assortment (part #1573, L2-D3): the brief said the
+lid's 20 per-size counts add to 190 against the "200PC" title, and the question
+put to Scott quoted 190. They add to **200** (96 + 104). The seeding script
+asserted the sum and refused to run, which is the only reason the catalogue does
+not carry a lid "discrepancy" that never existed. **A seeding script asserts the
+sum of its own table against the lid's total** before it writes anything.
+
 ## Do not run write scripts while somebody is walking
 
 InvenTree on this install is **SQLite** — `/Volumes/4TB_Removable/inventree/data/inventree.sqlite3`,
