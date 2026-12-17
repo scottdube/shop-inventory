@@ -4446,6 +4446,21 @@ async def api_receive_going_back(payload: dict):
     return d
 
 
+@app.post("/api/receive/overdue")
+async def api_receive_overdue(payload: dict):
+    """The Pending tab's overdue card: still-coming, lost, or undo of either."""
+    if not WRITES_ON:
+        return JSONResponse({"error": "writes are off (BINSCAN_WRITES)"}, status_code=403)
+    d, err = rcv.plugin_post("overdue/", payload)
+    if err:
+        return JSONResponse({"error": err}, status_code=502)
+    log_append({"id": uuid.uuid4().hex[:8], "kind": "receive-overdue",
+                "at": datetime.datetime.now().isoformat(timespec="seconds"),
+                "po": payload.get("po") or (payload.get("receipt") or {}).get("po"),
+                "action": payload.get("action"), "result": d})
+    return d
+
+
 @app.post("/api/receive/unsettled")
 async def api_receive_unsettled(payload: dict):
     log_append({"id": uuid.uuid4().hex[:8], "kind": "receive-unsettled",

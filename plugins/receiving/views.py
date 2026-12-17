@@ -117,3 +117,20 @@ class GoingBackView(_View):
             return returns.requested(po.supplier_reference, str(datetime.date.today()),
                                      reason="marked from the receive card", event="requested")
         return self.guard(run)
+
+
+class OverdueView(_View):
+    """The Pending tab's overdue card: still-coming (target_date +7 d), lost, undo."""
+    def post(self, request):
+        d = request.data
+
+        def run():
+            a = d.get("action")
+            if a == "still-coming":
+                return engine.still_coming(int(d["po"]))
+            if a == "lost":
+                return engine.mark_lost(int(d["po"]))
+            if a == "undo":
+                return engine.overdue_undo(d["receipt"])
+            raise RuntimeError(f"unknown action {a!r}")
+        return self.guard(run)

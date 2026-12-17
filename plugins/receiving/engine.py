@@ -28,7 +28,8 @@ except ImportError:
 SITE_ROOT = {"LRD": 2, "SLN": 1}
 RECEIVING = {"LRD": 473, "SLN": 472}
 WEB = "http://192.168.50.10:8001/web"
-PLACED, COMPLETE = POS.PLACED.value, POS.COMPLETE.value
+PLACED, COMPLETE, LOST = POS.PLACED.value, POS.COMPLETE.value, POS.LOST.value
+STILL_COMING_DAYS = 7
 UNDO_MINUTES = 10
 PACK_WORDS = ("pcs", "pack", " pk", "pieces")
 # A pack word with a count of 1 in front ("1pcs Green", "1 pack") is a single,
@@ -261,3 +262,82 @@ def pending(site=None):
             out.append({"kind": "overdue", "po": po.pk, "reference": po.reference,
                         "days": (today - po.target_date).days, "card": card})
     return out
+
+
+# ---- overdue orders from the Pending tab: still coming / never arrived ----
+# "Still coming" moves target_date rather than parking a snooze marker in the
+# note, because target_date is what BOTH nags read (pending() here and the
+# morning digest); a note marker would quiet one and not the other. The old
+# date goes into the note line, so the seller's original promise is kept.
+# "Never arrived" is InvenTree's own LOST status, not CANCELLED: the order was
+# placed and paid for. A later refund mail books it RETURNED as usual.
+
+def _overdue_po(po_pk):
+    po = PurchaseOrder.objects.get(pk=int(po_pk))
+    if po.status != PLACED:
+        raise RuntimeError(f"{po.reference} is not open (status {po.status}); nothing to change")
+    if any(_f(ln.received) > 0 for ln in po.lines.all()):
+        raise RuntimeError(f"{po.reference}: part of it was received; receive the rest or leave it open")
+    return po
+
+
+def _overdue_res(po, action, before):
+    return {"ok": True, "action": action, "po": po.pk, "reference": po.reference,
+            "status": po.status, "target_date": str(po.target_date) if po.target_date else None,
+            "before": before, "url": f"{WEB}/purchasing/purchase-order/{po.pk}"}
+
+
+def still_coming(po_pk, days=STILL_COMING_DAYS, when=None):
+    po = _overdue_po(po_pk)
+    today = when or datetime.date.today()
+    old, new = po.target_date, today + datetime.timedelta(days=int(days))
+    late = f"{(today - old).days} days past {old}" if old else "with no date"
+    with transaction.atomic():
+        PurchaseOrder.objects.filter(pk=po.pk).update(target_date=new)
+        po.refresh_from_db()
+        if po.target_date != new:
+            raise RuntimeError("target date did not change")
+        note_append(po, f"binscan {today}: not here, {late}; still coming, expected by {new} (Pending tab).")
+    return _overdue_res(po, "still-coming", {"target_date": str(old) if old else None})
+
+
+def mark_lost(po_pk, when=None):
+    po = _overdue_po(po_pk)
+    today = when or datetime.date.today()
+    late = f"{(today - po.target_date).days} days past {po.target_date}" if po.target_date else "with no date"
+    with transaction.atomic():
+        PurchaseOrder.objects.filter(pk=po.pk).update(status=LOST)
+        po.refresh_from_db()
+        if po.status != LOST:
+            raise RuntimeError("order status did not change to LOST")
+        note_append(po, f"binscan {today}: never arrived, {late}; marked LOST (Pending tab). "
+                        f"A refund mail books it RETURNED.")
+    return _overdue_res(po, "lost", {"status": PLACED})
+
+
+def overdue_undo(receipt, when=None):
+    """Put back what still_coming / mark_lost changed, only if nothing else has since."""
+    po = PurchaseOrder.objects.get(pk=int(receipt["po"]))
+    today = when or datetime.date.today()
+    with transaction.atomic():
+        if receipt["action"] == "still-coming":
+            if po.status != PLACED or str(po.target_date) != receipt["target_date"]:
+                raise RuntimeError(f"{po.reference} changed since; not undoing")
+            old = receipt["before"]["target_date"]
+            old_d = datetime.date.fromisoformat(old) if old else None
+            PurchaseOrder.objects.filter(pk=po.pk).update(target_date=old_d)
+            po.refresh_from_db()
+            if po.target_date != old_d:
+                raise RuntimeError("target date did not revert")
+            note_append(po, f"binscan {today}: undone, expected date back to {old}.")
+        elif receipt["action"] == "lost":
+            if po.status != LOST:
+                raise RuntimeError(f"{po.reference} is no longer LOST (status {po.status}); not undoing")
+            PurchaseOrder.objects.filter(pk=po.pk).update(status=PLACED)
+            po.refresh_from_db()
+            if po.status != PLACED:
+                raise RuntimeError("order status did not revert to PLACED")
+            note_append(po, f"binscan {today}: undone, back to PLACED.")
+        else:
+            raise RuntimeError(f"unknown action {receipt['action']!r}")
+    return _overdue_res(po, "undone", None)

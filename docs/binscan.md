@@ -1058,6 +1058,26 @@ Pending tab: `[NEEDS-DECISION]` questions the returns automation parked,
 orders > 3 days past `target_date` with nothing received, and matches you
 closed without choosing.
 
+**Overdue cards (2026-12-17).** Tap the order to receive it (the page switches
+to Receive; before this fix the plan was drawn into the hidden Receive tab and
+the tap looked dead). Two buttons under it, each with Undo, both through
+`/api/receive/overdue` → `plugins/receiving` `overdue/`, logged as
+`receive-overdue`, and each a dated line on the PO note:
+
+- **still coming (+7 days)** moves `target_date` to today + 7; the card comes
+  back 3 days after that if nothing was received. It moves the date rather than
+  writing a snooze marker in the note because `target_date` is what both nags
+  read (this tab and the morning digest's "purchase orders overdue"); a marker
+  would quiet one and not the other. The old date is kept in the note line.
+- **never arrived** sets InvenTree's own **LOST** status (50), after a confirm.
+  Not CANCELLED: the order was placed and paid. A refund mail for it still books
+  RETURNED through `returns.refunded` (it does not require PLACED). A box that
+  turns up later matches as `[!!] already LOST - a second delivery?`; Undo, or
+  set it back to PLACED, then receive.
+
+Both refuse an order that is no longer PLACED or has anything received.
+Undo refuses if the order changed since.
+
 **Home-screen icon:** Safari → the URL → Share → *Add to Home Screen*. The
 page sets `apple-mobile-web-app-capable`, so it opens without browser chrome.
 **Siri:** Shortcuts app → + → *Open URLs* → `http://192.168.50.10:8002/receive`

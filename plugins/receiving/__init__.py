@@ -52,4 +52,5 @@ class ReceivingPlugin(UrlsMixin, InvenTreePlugin):
             path("undo/", v.UndoView.as_view(), name="undo"),
             path("pending/", v.PendingView.as_view(), name="pending"),
             path("going-back/", v.GoingBackView.as_view(), name="going-back"),
+            path("overdue/", v.OverdueView.as_view(), name="overdue"),
         ]

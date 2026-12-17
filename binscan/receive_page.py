@@ -71,12 +71,14 @@ async function go(){
    '<button class="chip" onclick="location.href=\'/\'">no PO for this - file it by hand</button>';
   if(d.results&&d.results.length)fetch('/api/receive/unsettled',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:d.text,results:d.results.map(r=>({reference:r.reference,po:r.po,score:r.score}))})});
 }
+const CLOSED={30:'received',40:'CANCELLED',50:'LOST',60:'RETURNED'};
 function cardHtml(r){const c=r.card;const tail=(c.supplier_reference||'').slice(-7);const why=(r.decisive&&r.decisive.length)?'[OK] '+r.decisive.join(', '):(r.shared&&r.shared.length?'matches on '+r.shared.join(', '):'');
   const img=(c.lines[0]&&c.lines[0].image)?'<img class="thumb" src="'+esc(c.lines[0].image)+'">':'<div class="thumb"></div>';
-  const flag=c.closed?'<div class="warnc">[!!] already '+(c.status===60?'RETURNED':'received')+' - a second delivery?</div>':'';
+  const flag=c.closed?'<div class="warnc">[!!] already '+(CLOSED[c.status]||'closed')+' - a second delivery?</div>':'';
   return '<div class="card pick" onclick=\'openCard('+JSON.stringify(c).replace(/'/g,'&#39;')+')\'><div class="row">'+img+'<div><b>'+esc(c.reference)+'</b> · '+esc(c.issue_date)+' · …'+esc(tail)+' · '+esc(c.supplier)+' · '+esc(c.site||'site?')+'<div class="muted">'+c.lines.map(l=>esc(l.name)+' ×'+l.quantity).join('<br>')+'</div><div class="muted">'+esc(why)+'</div></div></div>'+flag+'</div>'}
 async function openCard(c){
-  if(c.closed){$('out').innerHTML='<div class="card"><div class="warnc">[!!] '+esc(c.reference)+' is already '+(c.status===60?'RETURNED':'received')+'.</div><div class="muted">A second box for a closed order. Nothing to receive here; keep the box and the order link: <a href="'+esc(c.url)+'">'+esc(c.reference)+'</a></div></div>';return}
+  tab('R');$('out').scrollIntoView({block:'start'}); // the plan draws into #out on the Receive tab; a tap from Pending used to build it out of sight
+  if(c.closed){$('out').innerHTML='<div class="card"><div class="warnc">[!!] '+esc(c.reference)+' is already '+(CLOSED[c.status]||'closed')+'.</div><div class="muted">A second box for a closed order. Nothing to receive here; keep the box and the order link: <a href="'+esc(c.url)+'">'+esc(c.reference)+'</a></div></div>';return}
   let p;try{p=await jpost('/api/receive/plan',{po:c.po,site:SITE})}catch(e){msg('[XX] '+esc(e.message),'bad');return}
   PLAN=p;renderPlan()}
 function renderPlan(){const p=PLAN;const other=p.site&&SITE&&p.site!==SITE?'<div class="warnc">[!!] this order ships to '+esc(p.site)+', you are at '+esc(SITE)+' - boxes do travel; carry on if it is in your hand</div>':'';
@@ -127,9 +129,18 @@ async function snap(inp,part,po,line){const f=inp.files[0];if(!f)return;const ou
 async function undo(){msg('[..] undoing…');try{const u=await jpost('/api/receive/undo',{receipt:RECEIPT});msg('[OK] undone - '+esc(u.reference)+' back to status '+u.status,'ok');$('out').innerHTML=''}catch(e){msg('[XX] '+esc(e.message),'bad')}}
 async function goingBack(){const c=RECEIPT;if(!c)return;msg('[..] marking going back…');try{const d=await jpost('/api/receive/going-back',{po:c.po});msg('[OK] '+esc(d.action)+' - '+esc(d.reference),'ok')}catch(e){msg('[XX] '+esc(e.message),'bad')}}
 async function loadPending(){const r=await fetch('/api/receive/pending?site='+(SITE||''));const d=await r.json();$('pcount').textContent=d.items.length?'('+d.items.length+')':'';
-  $('pend').innerHTML=d.items.length?d.items.map(it=>{if(it.kind==='overdue')return '<div class="card"><div class="warnc">[!!] '+esc(it.reference)+' is '+it.days+' days past its date - did it arrive?</div>'+cardHtml({card:it.card,decisive:[],shared:[]})+'</div>';
+  $('pend').innerHTML=d.items.length?d.items.map(it=>{if(it.kind==='overdue')return '<div class="card"><div class="warnc">[!!] '+esc(it.reference)+' is '+it.days+' days past its date - did it arrive?</div>'+cardHtml({card:it.card,decisive:[],shared:[]})+
+      '<div class="muted">here: tap the order to receive it</div><div class="row" id="od'+it.po+'"><button class="chip" onclick="overdue('+it.po+',\'still-coming\')">still coming (+7 days)</button><button class="chip" onclick="overdue('+it.po+',\'lost\','+esc(JSON.stringify(it.reference))+')">never arrived</button></div></div>';
     if(it.kind==='decision')return '<div class="card"><div class="warnc">[??] '+esc(it.reference)+'</div><div>'+esc(it.question)+'</div><div class="muted"><a href="'+esc(it.url)+'">open the order</a> and answer in its note; the morning task reads it</div></div>';
     return '<div class="card"><div class="muted">[??] unsettled '+esc(it.at)+': "'+esc(it.text)+'"</div><div>'+(it.results||[]).map(r=>esc(r.reference)).join(', ')+'</div><button class="chip" onclick="$(\'text\').value='+JSON.stringify(it.text||'')+';tab(\'R\');go()">try again</button></div>'}).join(''):'<div class="muted">[OK] nothing pending</div>';
   if(d.error)$('pend').innerHTML+='<div class="bad">[XX] '+esc(d.error)+'</div>'}
+let OD={};
+async function overdue(po,action,ref){const box=$('od'+po);
+  if(action==='lost'&&!confirm('Mark '+ref+' LOST? It leaves the open orders; a refund mail later books it RETURNED.'))return;
+  box.innerHTML='<span class="muted">[..] saving…</span>';
+  let d;try{d=await jpost('/api/receive/overdue',{po:po,action:action})}catch(e){box.innerHTML='<span class="bad">[XX] '+esc(e.message)+' - nothing changed</span>';return}
+  OD[po]=d;box.innerHTML='<span class="ok">[OK] '+(d.action==='lost'?esc(d.reference)+' marked LOST':esc(d.reference)+' expected by '+esc(d.target_date)+'; back here if still missing 3 days after')+'</span> <button class="warn" onclick="overdueUndo('+po+')">Undo</button>'}
+async function overdueUndo(po){const box=$('od'+po);box.innerHTML='<span class="muted">[..] undoing…</span>';
+  try{const d=await jpost('/api/receive/overdue',{action:'undo',receipt:OD[po]});delete OD[po];loadPending()}catch(e){box.innerHTML='<span class="bad">[XX] '+esc(e.message)+'</span>'}}
 loadPending();
 </script></body></html>"""

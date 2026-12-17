@@ -12575,3 +12575,13 @@ only in its tracking link. The shipped mail of 12-13 did the same with PO-0327 a
 PO-0330. One box, two orders. Reading only the "Order #" line drops the second PO.
 `amazon_ship_events.py` takes every order number in the mail. Also: the only
 picture in a delivered mail is the porch photo, not the product.
+
+## A tap on the receive page's Pending tab drew its result out of sight (2026-12-17)
+Overdue cards on `/receive` → Pending were tappable all along: `openCard()`
+ran and built the receive plan, but into `#out`, which lives inside the Receive
+tab that Pending hides. Errors went to `#msg`, also on the hidden tab. To Scott
+the page looked like it could not be actioned at all. `openCard()` now switches
+to Receive first. **Any new action from the Pending tab must render into the
+Pending tab, or switch tabs first.** Second gap found the same time: an overdue
+order had no way out but receiving. Fixed with still-coming / never-arrived, see
+`docs/binscan.md` "Overdue cards".
