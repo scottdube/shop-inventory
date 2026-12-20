@@ -1,6 +1,6 @@
 """File the 10-11 carry's generic small parts from LRD/Receiving into the F1 Akro.
 
-Mapping is AKRO-FILL-PLAN.md v2 (~/code/docs/lrd-drawer-walk-2026-10-21/): one
+Mapping is AKRO-FILL-PLAN.md v2 (~/projects/docs/lrd-drawer-walk-2026-10-21/): one
 kind per drawer, rows R1 dev boards, R2 modules, R3 passives, R4 switches, R5
 connectors. Project-kit rows go to red bins, not here.
 

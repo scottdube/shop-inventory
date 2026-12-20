@@ -9,7 +9,7 @@
 # Collapsing that into one stable invocation means a single wildcard rule
 # covers all future work:
 #
-#     "Bash($HOME/code/shop-inventory/scripts/*)"
+#     "Bash($HOME/projects/shop-inventory/scripts/*)"
 #
 # Usage:
 #   itq run <local.py> [args...]   ship a script to the Mini and run it there

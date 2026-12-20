@@ -1,7 +1,7 @@
 # binscan — photograph a drawer, get a fill estimate
 
 **It is not in this repo, and that is why it went missing.** Recovered
-2026-08-22 after Scott referred to it and nothing in `~/code` matched; the only
+2026-08-22 after Scott referred to it and nothing in `~/projects` matched; the only
 trace on this laptop was a screenshot in `~/Downloads` of Safari failing to
 resolve the hostname.
 

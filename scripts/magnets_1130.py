@@ -2,7 +2,7 @@
 """Add the two loose-magnet packs from Amazon order 113-0521512-7052268 as parts.
 
 2026-11-30. Found in Gmail while sizing magnet pockets for docs/test-lead-rack
-in ~/code; InvenTree had no loose magnets (search of name/description for
+in ~/projects; InvenTree had no loose magnets (search of name/description for
 "magnet"/"neodym"). Scott: "the other 2 should get added to inventree" -- the
 10x3 discs and the 10x10 cylinders. The LOVIMAG pot magnets in the same order
 are left out until Scott has found them.

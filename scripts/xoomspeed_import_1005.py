@@ -28,7 +28,7 @@ assert not Company.objects.filter(name__icontains="xoom").exists(), "XoomSpeed c
 for nm in ("XoomSpeed wireless probe kit", "XoomSpeed USB I/O board", "XoomSpector"):
     assert not Part.objects.filter(name__istartswith=nm[:12]).exists(), nm
 
-DOC = "~/code/tormach-1100mx/docs/wireless-probe-xoomspeed.md"
+DOC = "~/projects/tormach-1100mx/docs/wireless-probe-xoomspeed.md"
 PARTS = {
   "kit": dict(name="XoomSpeed wireless probe kit, Tormach passive probe (silver body, 2020-on)",
       description="Wireless conversion module clipped to the Tormach passive probe + base station in the mill accessory port; ATmega32U4/AVR109 on both",

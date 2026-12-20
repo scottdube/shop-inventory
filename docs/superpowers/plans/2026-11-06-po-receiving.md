@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Everything on the Mini runs through `~/code/scripts/itq run <local.py> [args]`, `itq push <local> <remote>`, `itq sql "<one-liner>"`. No hand-built ssh/scp/heredoc chains. Scripts that use the ORM must call `django.setup()` themselves (the `itq run` boilerplate at the top of `scripts/receive_po.py`).
+- Everything on the Mini runs through `~/projects/scripts/itq run <local.py> [args]`, `itq push <local> <remote>`, `itq sql "<one-liner>"`. No hand-built ssh/scp/heredoc chains. Scripts that use the ORM must call `django.setup()` themselves (the `itq run` boilerplate at the top of `scripts/receive_po.py`).
 - InvenTree backend root on the Mini: `/Volumes/4TB_Removable/inventree/src/src/backend/InvenTree` (this is the cwd `itq run` gives you). Custom plugins deploy to `<that>/plugins/<name>/`. BinScan deploys to `/Users/scottdube/binscan/`.
 - Restart InvenTree: `launchctl kickstart -k gui/$(id -u)/com.inventree.server` (run on the Mini; the `itq` shell shape for that is `ssh mini 'launchctl kickstart -k gui/$(id -u)/com.inventree.server'`). **Never `kill -HUP`.** Restart BinScan: `ssh mini 'launchctl kickstart -k gui/$(id -u)/com.binscan'`.
 - **Verify every write by re-read.** `.save()` has reported success and written nothing on this install; fall back to queryset `.update()` and re-read again. `notes_compat` already does this for notes and raises `RuntimeError` on failure.
@@ -27,7 +27,7 @@
 - Scott is mildly colorblind: every state on the page carries a glyph (`[OK]`, `[!!]`, `[XX]`, `[??]`), never color alone.
 - No label printing anywhere in this feature.
 - Commit messages say why the obvious alternative was rejected and end with `Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>`.
-- Tests are plain scripts with `assert` (the repo's convention, `scripts/test_din_matcher.py`), run with `python3 scripts/test_x.py` locally or `~/code/scripts/itq run scripts/test_x.py` on the Mini. No pytest.
+- Tests are plain scripts with `assert` (the repo's convention, `scripts/test_din_matcher.py`), run with `python3 scripts/test_x.py` locally or `~/projects/scripts/itq run scripts/test_x.py` on the Mini. No pytest.
 
 ## Deviations from the spec (decided 2026-11-06, measured)
 
@@ -199,17 +199,17 @@ print("if registry says False, restart the server again and re-run this to confi
 - [ ] **Step 3: Deploy and switch on**
 
 ```bash
-cd /Users/scottdube/code/shop-inventory
+cd /Users/scottdube/projects/shop-inventory
 R=/Volumes/4TB_Removable/inventree/src/src/backend/InvenTree/plugins/receiving
-~/code/scripts/itq run scripts/set_plugins_url.py
-~/code/scripts/itq push plugins/receiving/__init__.py $R/__init__.py
-~/code/scripts/itq push plugins/receiving/views.py $R/views.py
+~/projects/scripts/itq run scripts/set_plugins_url.py
+~/projects/scripts/itq push plugins/receiving/__init__.py $R/__init__.py
+~/projects/scripts/itq push plugins/receiving/views.py $R/views.py
 ssh mini 'launchctl kickstart -k gui/$(id -u)/com.inventree.server'
 sleep 20
-~/code/scripts/itq run scripts/activate_plugin.py receiving
+~/projects/scripts/itq run scripts/activate_plugin.py receiving
 ssh mini 'launchctl kickstart -k gui/$(id -u)/com.inventree.server'
 sleep 20
-~/code/scripts/itq run scripts/activate_plugin.py receiving
+~/projects/scripts/itq run scripts/activate_plugin.py receiving
 ```
 
 Expected last line: `PluginConfig receiving active=True; registry sees it: True`.
@@ -694,7 +694,7 @@ finally:
 
 - [ ] **Step 2: Run it to see it fail**
 
-Run: `~/code/scripts/itq run scripts/test_receiving_engine.py`
+Run: `~/projects/scripts/itq run scripts/test_receiving_engine.py`
 Expected: `ModuleNotFoundError: No module named 'plugins.receiving.engine'` (after Task 1's push the package exists on the Mini but has no `engine.py`).
 
 - [ ] **Step 3: Implement `engine.py`**
@@ -956,8 +956,8 @@ def pending(site=None):
 
 ```bash
 R=/Volumes/4TB_Removable/inventree/src/src/backend/InvenTree/plugins/receiving
-~/code/scripts/itq push plugins/receiving/engine.py $R/engine.py
-~/code/scripts/itq run scripts/test_receiving_engine.py
+~/projects/scripts/itq push plugins/receiving/engine.py $R/engine.py
+~/projects/scripts/itq run scripts/test_receiving_engine.py
 ```
 
 Expected: every `===` section prints, then `ALL OK` and `teardown OK`. If `note_text(po)` raises on a PO with no note, `notes_compat.note_text` returns `""` for a missing note (verify by reading `plugins/notes_compat.py`); if it does not, guard with `or ""` as written. If `StockItem.objects.create` refuses `purchase_price=Decimal`, pass `float(unit)`.
@@ -966,7 +966,7 @@ Expected: every `===` section prints, then `ALL OK` and `teardown OK`. If `note_
 
 ```bash
 mkdir -p binscan/fixtures/receive
-~/code/scripts/itq run scripts/receive_fixture_snapshot.py > binscan/fixtures/receive/pos-2026-11-06.json
+~/projects/scripts/itq run scripts/receive_fixture_snapshot.py > binscan/fixtures/receive/pos-2026-11-06.json
 python3 -c "import json; d=json.load(open('binscan/fixtures/receive/pos-2026-11-06.json')); print(len(d), 'cards; open:', sum(1 for c in d if not c['closed']))"
 ```
 
@@ -1148,7 +1148,7 @@ And in `plugins/receiving/__init__.py` replace `setup_urls` with:
 
 ```bash
 R=/Volumes/4TB_Removable/inventree/src/src/backend/InvenTree/plugins/receiving
-for f in __init__ match views; do ~/code/scripts/itq push plugins/receiving/$f.py $R/$f.py; done
+for f in __init__ match views; do ~/projects/scripts/itq push plugins/receiving/$f.py $R/$f.py; done
 ssh mini 'launchctl kickstart -k gui/$(id -u)/com.inventree.server'; sleep 20
 ssh mini 'T=$(grep ^INVENTREE_TOKEN= ~/binscan/.env | cut -d= -f2); H="Authorization: Token $T"; B=http://127.0.0.1:8001/plugin/receiving;
 curl -s -H "$H" "$B/open/?site=LRD" | python3 -c "import json,sys; d=json.load(sys.stdin); print(len(d[\"orders\"]), \"open;\", d[\"orders\"][0][\"reference\"])";
@@ -1266,10 +1266,10 @@ print(f"undo receipt (valid until {rc['undo_until']}): {rc}")
 
 - [ ] **Step 2: Dry-run it against a real open order (writes nothing)**
 
-Run: `~/code/scripts/itq run scripts/receive_po.py PO-0291 --to 473`
+Run: `~/projects/scripts/itq run scripts/receive_po.py PO-0291 --to 473`
 Expected: the plan lines (`2 x pack 60 = 120 pieces at $0.1165`) and `DRY RUN — nothing written`.
 
-Also the ambiguity path: `~/code/scripts/itq run scripts/receive_po.py PO-0291 --to Receiving` → lists pks 472 and 473, exit 1.
+Also the ambiguity path: `~/projects/scripts/itq run scripts/receive_po.py PO-0291 --to Receiving` → lists pks 472 and 473, exit 1.
 
 - [ ] **Step 3: Commit**
 
@@ -1419,7 +1419,7 @@ finally:
 
 - [ ] **Step 2: Run it to see it fail**
 
-Run: `~/code/scripts/itq run scripts/test_returns.py`
+Run: `~/projects/scripts/itq run scripts/test_returns.py`
 Expected: `ImportError: cannot import name 'returns'`.
 
 - [ ] **Step 3: Implement `plugins/receiving/returns.py`**
@@ -1629,12 +1629,12 @@ sys.exit(0 if res["ok"] else (2 if res.get("pending") else 1))
 
 ```bash
 R=/Volumes/4TB_Removable/inventree/src/src/backend/InvenTree/plugins/receiving
-~/code/scripts/itq push plugins/receiving/returns.py $R/returns.py
-~/code/scripts/itq run scripts/test_returns.py
-~/code/scripts/itq run scripts/returns.py refunded --order 113-8469851-5845865 --amount 6.99
+~/projects/scripts/itq push plugins/receiving/returns.py $R/returns.py
+~/projects/scripts/itq run scripts/test_returns.py
+~/projects/scripts/itq run scripts/returns.py refunded --order 113-8469851-5845865 --amount 6.99
 ```
 
-Expected: `ALL OK` + `teardown OK`; then the CLI prints `DRY RUN — rolled back` and a JSON with `"action": "pending"` and a `pending` question (PO-0291 ordered 2 × $6.99 = $13.98, so $6.99 is the partial case) — and **PO-0291's note is unchanged** (dry run). Verify: `~/code/scripts/itq sql "from order.models import PurchaseOrder as P; from plugins.notes_compat import note_text; print('[NEEDS' in note_text(P.objects.get(reference='PO-0291')))"` → `False`.
+Expected: `ALL OK` + `teardown OK`; then the CLI prints `DRY RUN — rolled back` and a JSON with `"action": "pending"` and a `pending` question (PO-0291 ordered 2 × $6.99 = $13.98, so $6.99 is the partial case) — and **PO-0291's note is unchanged** (dry run). Verify: `~/projects/scripts/itq sql "from order.models import PurchaseOrder as P; from plugins.notes_compat import note_text; print('[NEEDS' in note_text(P.objects.get(reference='PO-0291')))"` → `False`.
 
 Then restart InvenTree so `views.py` picks up `returns` (not used by a view yet, but the import guard runs at load): `ssh mini 'launchctl kickstart -k gui/$(id -u)/com.inventree.server'`.
 
@@ -2172,13 +2172,13 @@ Expected: `ALL OK`, nothing from `unbound_names.py`, `ALL OK`.
 
 ```bash
 R=/Volumes/4TB_Removable/inventree/src/src/backend/InvenTree/plugins/receiving
-~/code/scripts/itq push plugins/receiving/views.py $R/views.py
-~/code/scripts/itq push plugins/receiving/__init__.py $R/__init__.py
+~/projects/scripts/itq push plugins/receiving/views.py $R/views.py
+~/projects/scripts/itq push plugins/receiving/__init__.py $R/__init__.py
 ssh mini 'launchctl kickstart -k gui/$(id -u)/com.inventree.server'
-~/code/scripts/itq push binscan/app.py          /Users/scottdube/binscan/app.py
-~/code/scripts/itq push binscan/providers.py    /Users/scottdube/binscan/providers.py
-~/code/scripts/itq push binscan/receiving.py    /Users/scottdube/binscan/receiving.py
-~/code/scripts/itq push binscan/receive_page.py /Users/scottdube/binscan/receive_page.py
+~/projects/scripts/itq push binscan/app.py          /Users/scottdube/binscan/app.py
+~/projects/scripts/itq push binscan/providers.py    /Users/scottdube/binscan/providers.py
+~/projects/scripts/itq push binscan/receiving.py    /Users/scottdube/binscan/receiving.py
+~/projects/scripts/itq push binscan/receive_page.py /Users/scottdube/binscan/receive_page.py
 ssh mini 'launchctl kickstart -k gui/$(id -u)/com.binscan'; sleep 5
 ssh mini 'curl -s http://127.0.0.1:8002/healthz; curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8002/receive; curl -s -F text=113-8469851-5845865 -F site=LRD http://127.0.0.1:8002/api/receive/match | head -c 300'
 ```
@@ -2221,7 +2221,7 @@ Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>"
 - Modify: `docs/TRAPS.md` (one paragraph under the existing refund/phantom-stock warning)
 
 **Interfaces:**
-- Consumes: `~/code/scripts/itq run scripts/returns.py <event> --order <no> [--amount X] [--date D] --commit` (Task 6). Paths are relative to `~/code/shop-inventory` (itq resolves there first).
+- Consumes: `~/projects/scripts/itq run scripts/returns.py <event> --order <no> [--amount X] [--date D] --commit` (Task 6). Paths are relative to `~/projects/shop-inventory` (itq resolves there first).
 
 - [ ] **Step 1: Replace the "Hard constraints" bullets 1–2**
 
@@ -2239,9 +2239,9 @@ Find the section that tells the task to write a `refund_seen_<PO>_<MMDD>.py` scr
 ```markdown
 For each mail matched to an open order number, run ONE of these (the subject table above maps subjects to events):
 
-    ~/code/scripts/itq run scripts/returns.py requested --order <no> --date <mail date> --reason "<reason line if the mail gives one>"
-    ~/code/scripts/itq run scripts/returns.py dropoff   --order <no> --date <mail date>
-    ~/code/scripts/itq run scripts/returns.py refunded  --order <no> --amount <refund total from the mail> --date <mail date>
+    ~/projects/scripts/itq run scripts/returns.py requested --order <no> --date <mail date> --reason "<reason line if the mail gives one>"
+    ~/projects/scripts/itq run scripts/returns.py dropoff   --order <no> --date <mail date>
+    ~/projects/scripts/itq run scripts/returns.py refunded  --order <no> --amount <refund total from the mail> --date <mail date>
 
 First without `--commit` (prints `DRY RUN — rolled back` and the result it would produce), then the same line with `--commit`. Exit code 0 = ok, 2 = pending (a `[NEEDS-DECISION]` question is now on the PO), 1 = error.
 
@@ -2263,8 +2263,8 @@ In the report section, add to the per-order line format:
 - [ ] **Step 4: Dry-run the task shape by hand once**
 
 ```bash
-~/code/scripts/itq run scripts/refund_watch.py
-~/code/scripts/itq run scripts/returns.py refunded --order <an order number refund_watch printed> --amount 1.00
+~/projects/scripts/itq run scripts/refund_watch.py
+~/projects/scripts/itq run scripts/returns.py refunded --order <an order number refund_watch printed> --amount 1.00
 ```
 
 Expected: the watchlist prints as before; the second prints `DRY RUN — rolled back` and a `pending` result (amount deliberately wrong), and the PO's note is unchanged afterwards (re-run `refund_watch.py`; the item must not read as pending).
@@ -2286,12 +2286,12 @@ token, state the answer), after which the next run re-processes the mail.
 - [ ] **Step 6: Commit (two repos)**
 
 ```bash
-cd /Users/scottdube/code/shop-inventory && git add docs/TRAPS.md && git commit -m "TRAPS: returns are automatic; [NEEDS-DECISION] is where a stuck refund waits
+cd /Users/scottdube/projects/shop-inventory && git add docs/TRAPS.md && git commit -m "TRAPS: returns are automatic; [NEEDS-DECISION] is where a stuck refund waits
 
 Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>"
 ```
 
-The SKILL.md lives outside any repo; record the change in `~/code/docs/` only if a scheduled-tasks changelog exists there (check `ls ~/code/docs | grep -i task`); otherwise the task's own `## Changelog` section (add one if absent) gets: `2026-11-06 — writes go through scripts/returns.py; notes-only rule retired (spec 2026-11-06-po-receiving-design.md).`
+The SKILL.md lives outside any repo; record the change in `~/projects/docs/` only if a scheduled-tasks changelog exists there (check `ls ~/projects/docs | grep -i task`); otherwise the task's own `## Changelog` section (add one if absent) gets: `2026-11-06 — writes go through scripts/returns.py; notes-only rule retired (spec 2026-11-06-po-receiving-design.md).`
 
 ---
 

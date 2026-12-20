@@ -1,10 +1,10 @@
 """Import Bambu Lab order history as PURCHASE HISTORY ONLY: no stock rows.
 
 Reads a JSON file of transcribed order confirmations (see docs/bambu-import.md).
-The data stays in the PRIVATE ~/code repo because it carries order numbers.
+The data stays in the PRIVATE ~/projects repo because it carries order numbers.
 Push it to the Mini first:
 
-    itq push ~/code/scripts/bambu_orders_1003.json /tmp/bambu_orders.json
+    itq push ~/projects/scripts/bambu_orders_1003.json /tmp/bambu_orders.json
     itq run scripts/bambu_import.py            # dry run
     itq run scripts/bambu_import.py --commit
 

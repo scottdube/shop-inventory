@@ -49,7 +49,7 @@ Note.objects.create(
             "Aug 2025 (shipping email; shipment total $19.99, unit price not booked). "
             "2026-12-10 (Scott): 2 glued into the SLN test-lead rack, 5 left on WS2-S3.</p>")
 s.take_stock(USED, user, notes="2 glued into the SLN test-lead rack (Scott, 2026-12-10); "
-             "same mount as the LRD rack, ~/code/docs/test-lead-rack")
+             "same mount as the LRD rack, ~/projects/docs/test-lead-rack")
 
 s = StockItem.objects.get(pk=s.pk)  # re-read: .save() has written nothing before
 print("READBACK:", s.pk, s.location.pathstring, float(s.quantity))

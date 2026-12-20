@@ -7,7 +7,7 @@ into InvenTree. This page is the flow as it ran **from 2026-08-21 until
 ## The original flow (unattended, overnight)
 
 It was "Queue C" of the overnight task `inventree-overnight-enrich` (about
-02:00; the wake chain is in `~/code/docs/UNATTENDED-RUNS.md`). Nobody touched it
+02:00; the wake chain is in `~/projects/docs/UNATTENDED-RUNS.md`). Nobody touched it
 until the box arrived. Scott's reason for it, 2026-08-18: *"the less times I
 have to touch it the more likely it is to be accurate-ish."*
 

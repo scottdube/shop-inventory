@@ -38,7 +38,7 @@ Record shape on this install (InvenTree 1.5.5):
 The Fusion tool library "Tormach 1100MX Unified" is the master list of T numbers (Scott,
 2026-10-08: "Unified is going to be the master"); this mirrors it, never the reverse.  Labels are rendered on request only (memory: labels-print-on-request).
 
-Usage (all mutate only with --commit; run via ~/code/scripts/itq):
+Usage (all mutate only with --commit; run via ~/projects/scripts/itq):
 
   itq run scripts/tool_tag.py audit
   itq run scripts/tool_tag.py show T7

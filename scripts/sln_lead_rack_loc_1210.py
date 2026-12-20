@@ -26,7 +26,7 @@ dupe = StockLocation.objects.filter(parent=parent, name=lrd.name)
 if dupe.exists():
     sys.exit(f"already exists: {[d.pk for d in dupe]}")
 desc = ("Printed test-lead strip on the left of the SLN electronics bench. "
-        "~/code/docs/test-lead-rack. SLN copy of LRD's, added 2026-12-10 (Scott).")
+        "~/projects/docs/test-lead-rack. SLN copy of LRD's, added 2026-12-10 (Scott).")
 if not a.commit:
     print("DRY RUN: would create", parent.pathstring + "/" + lrd.name, "|", desc)
     sys.exit(0)

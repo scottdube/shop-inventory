@@ -24,7 +24,7 @@ PART_PK, PARENT_PK = 36, 420          # part #36; SLN/Machine Shop
 LOC_NAME = "1100MX Electrical Cabinet"
 LOC_DESC = ("Electrical cabinet at the BACK of the Tormach 1100MX (controls are at the front, so "
             "the cabinet is awkward to reach). Holds the machine's own spares: the 3 A slow-blow "
-            "5x20 fuses for ECM1 F1 (flood) / F2 (mist). Service records: ~/code/tormach-1100mx.")
+            "5x20 fuses for ECM1 F1 (flood) / F2 (mist). Service records: ~/projects/tormach-1100mx.")
 QTY = 19
 STOCK_NOTE = ("[ESTIMATE] 19 = 20-pack (Amazon 112-7363556-2703463, 2025-07-27) minus the one fitted "
               "to ECM1 F1 on 2026-10-04. Arithmetic, not a count; whether a spare also went into F2 "
@@ -33,7 +33,7 @@ PART_NOTE = ("\n\n2026-10-04: these are the Tormach 1100MX coolant-outlet fuses 
              "F2 mist). Tormach PN 31120, DigiKey 507-1297-ND equivalent; rating checked against "
              "SB10828 (3 A slow-blow 5x20). Bought for the mist-outlet install, Amazon order "
              "112-7363556-2703463, 2025-07-27, pack of 20, $6.99. Homed in the 1100MX electrical "
-             "cabinet per Scott. Fault record: ~/code/tormach-1100mx/docs/coolant-outlet-fault.md.")
+             "cabinet per Scott. Fault record: ~/projects/tormach-1100mx/docs/coolant-outlet-fault.md.")
 KEYWORDS = "fuse, slow blow fuse, time delay fuse, glass fuse, 5x20mm, 3A, T3AL250V, Tormach 31120, ECM1, F1, F2, coolant, 1100MX"
 
 p = Part.objects.get(pk=PART_PK)

@@ -1,5 +1,5 @@
 """Tonie Rocket #1555: replace the stale shopping list in the Project note with a
-pointer to ~/code/tonie-rocket/docs/bom.md (Scott said yes 2026-12-10).
+pointer to ~/projects/tonie-rocket/docs/bom.md (Scott said yes 2026-12-10).
 
 The old list predated the 9 V supply, the clear flame and the 5.5x2.1 plug.
 The full BOM lives in the repo because InvenTree only holds owned parts.
@@ -13,11 +13,11 @@ os.environ.setdefault("DJANGO_SETTINGS_MODULE", "InvenTree.settings")
 django.setup()
 from part.models import Part
 
-NOTES = """**Designed 2026-12-09, in CAD (Fusion "Tonie Rocket"), nothing cut or bought.** Spec: `~/code/tonie-rocket/docs/specs/2026-12-09-tonie-rocket-design.md`. For Parker (grandson, 3½); built at SLN, lives at his house: **no Wi-Fi / HA**, firmware flashed once.
+NOTES = """**Designed 2026-12-09, in CAD (Fusion "Tonie Rocket"), nothing cut or bought.** Spec: `~/projects/tonie-rocket/docs/specs/2026-12-09-tonie-rocket-design.md`. For Parker (grandson, 3½); built at SLN, lives at his house: **no Wi-Fi / HA**, firmware flashed once.
 
 **Build:** plasma-cut 14 ga silhouette; 16 ga one-bend shelves plug-welded through ¼" holes from the back; 14 mm off the wall (flame tab at the bottom, welded 14 ga U-channel bracket at the top); printed deck housing that is also the Toniebox charger (upward 5.5 × 2.1 plug, one 9 V supply for everything); clear PETG flame over a white backer, color from WS2812B. Painted (2K aerosol), not powder coat.
 
-**Bill of materials and shopping list: `~/code/tonie-rocket/docs/bom.md`** (have / buy per line, stock checked 2026-12-10). The BOM on this part holds only parts already owned.
+**Bill of materials and shopping list: `~/projects/tonie-rocket/docs/bom.md`** (have / buy per line, stock checked 2026-12-10). The BOM on this part holds only parts already owned.
 
 **On hand but at LRD only (build is at SLN):** MAX98357 amp (#22), D-FLIFE 3 W speaker (#185). Carry up or buy at SLN.
 

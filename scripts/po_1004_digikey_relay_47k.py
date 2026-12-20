@@ -69,7 +69,7 @@ LINES = [
                "This is the coolant relay on the Tormach 1100MX ECM1 V1.5 control "
                "board (both coolant relays there are this part, soldered, not "
                "socketed). Bought as SPARES during the 2026-10-04 flood-outlet fault "
-               "work; see ~/code/tormach-1100mx/docs/coolant-outlet-fault.md. "
+               "work; see ~/projects/tormach-1100mx/docs/coolant-outlet-fault.md. "
                "Swapping one means pulling the board and desoldering 5 pins.\n\n"
                "Created by the queue C daytime sweep, 22:40 run 2026-10-04, from "
                f"DigiKey sales order {ORDER}."),

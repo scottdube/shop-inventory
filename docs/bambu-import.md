@@ -109,7 +109,7 @@ emailed subtotal, all are COMPLETE, and AA187 carries pack 20 in both fields.
 - **Bodies were transcribed, not parsed.** The Gmail MCP returns the body into
   context and cannot write it to disk, so `bambu_parse.py` had nothing to run
   on. The line data was read off the emails into
-  `~/code/scripts/bambu_orders_1003.json` (PRIVATE repo, because it holds order
+  `~/projects/scripts/bambu_orders_1003.json` (PRIVATE repo, because it holds order
   numbers). The importer refuses any order whose lines do not sum to its
   emailed subtotal, which is the same checksum the parser relied on.
 - **Discounts were allocated back to their lines.** The 2023-11 and 2024-03

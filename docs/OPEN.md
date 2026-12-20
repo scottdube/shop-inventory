@@ -1594,7 +1594,7 @@ IDs stay findable in the descriptions for reading the paper blueprints. "Install
 this section means the 2026 design render, not the labels.
 
 **Drawer photos taken 2026-10-21 (Scott, all 15 drawers, right bank first, top
-down).** They live in the PRIVATE `~/code` repo, `docs/lrd-drawer-walk-2026-10-21/`,
+down).** They live in the PRIVATE `~/projects` repo, `docs/lrd-drawer-walk-2026-10-21/`,
 with a start-up brief — not here, because this repo is public and the pictures show
 the inside of the house. Nothing catalogued yet; every drawer location still has
 0 rows.
@@ -2410,7 +2410,7 @@ two PayPal receipts. **No stock rows yet — no container.**
       - Tracking: `add_tracking_entry(code, user, notes=)` still exists in
         1.7.0 and now writes to the audit log, so `tool_tag.py` and the ~40
         dated one-offs that call it keep working. The only direct
-        `StockItemTracking.objects` user is `~/code/scripts/verify_1198_history_0919.py`,
+        `StockItemTracking.objects` user is `~/projects/scripts/verify_1198_history_0919.py`,
         a one-off that has already run. Neither plugin nor BinScan reads history.
       - **Not checked:** whether the migration moves every existing history
         row into the audit log. Do it the 1.6 way: count tracking rows per

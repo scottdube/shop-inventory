@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Why can't we reach LRD? Answers it in ONE call, from the laptop.
 
-    python3 ~/code/shop-inventory/scripts/lrd_reach.py
+    python3 ~/projects/shop-inventory/scripts/lrd_reach.py
 
 RUN THIS LOCALLY, NOT THROUGH itq. Every other script in this directory runs on
 the Mini; this one exists for the case where the Mini is exactly what you cannot

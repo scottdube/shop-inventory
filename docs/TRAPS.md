@@ -1650,7 +1650,7 @@ When reporting coverage, say which granularity the number is measured at.
 ## Software that lives only on the server falls out of the world
 
 Scott asked whether "our binscan app" could help with the B1/B2 walk. Nothing in
-`~/code` matched — not the name, not a deleted file, not a commit message. The
+`~/projects` matched — not the name, not a deleted file, not a commit message. The
 only trace on this laptop was `~/Downloads/httpbinscan.internal.png`, a
 screenshot of Safari failing to reach it.
 
@@ -2741,7 +2741,7 @@ measurement, so nobody re-litigates: uptime 21 days, zero sleep events since
 18:05. So (3) is out, and (1) is out on the tool_use count.
 
 **How to tell them apart:** read the run's own transcript at
-`~/.claude/projects/-Users-scottdube-code/<session>.jsonl`. The first ten
+`~/.claude/projects/-Users-scottdube-projects/<session>.jsonl`. The first ten
 records distinguish all three in seconds — a stall shows a `tool_use` with no
 result, an API failure shows an `assistant` record containing the error, and a
 deferred run has a first timestamp that is not the scheduled time.
@@ -3425,11 +3425,11 @@ something" gap recorded above.
 ## Two directories named `scripts/`, and the one itq resolves against is not the one you are in
 
 `itq run scripts/foo.py` resolves a bare relative path against
-**`~/code/shop-inventory`**, always, regardless of the shell's cwd. That is the
+**`~/projects/shop-inventory`**, always, regardless of the shell's cwd. That is the
 whole point of the command shape and it is not the trap.
 
-The trap is that **`~/code/scripts/` also exists**, holds `itq` itself, and is
-tracked. So a script written to `~/code/scripts/foo.py` and invoked as
+The trap is that **`~/projects/scripts/` also exists**, holds `itq` itself, and is
+tracked. So a script written to `~/projects/scripts/foo.py` and invoked as
 `itq run scripts/foo.py` **runs correctly** — itq goes and finds the
 shop-inventory copy, or if there is none, the operator retypes the path and
 moves on. The command working is not evidence the file is in the right repo.
@@ -3438,20 +3438,20 @@ There is no error at any point.
 **FOUR occurrences now, all the same week:**
 
 - `project_column.py` (9f1a52d, 2026-08-22) — written after the shell cwd
-  silently reset, landed in `~/code/scripts/`, and was then swept into a commit
+  silently reset, landed in `~/projects/scripts/`, and was then swept into a commit
   in that repo. The documentation commit over in shop-inventory referenced the
   script while the script lived in a different repository, so the docs pointed
   at a file that was not there.
 - `close_po0020.py` and `receive_sleeve.py` (2026-08-24) — same landing, caught
   as untracked before being committed, moved here.
 
-**The `!scripts/**` allowance in `~/code/.gitignore` is not a safety net and was
-never a fix.** It exists so `itq` is tracked at `~/code` level, and it is
+**The `!scripts/**` allowance in `~/projects/.gitignore` is not a safety net and was
+never a fix.** It exists so `itq` is tracked at `~/projects` level, and it is
 byte-identical to when it was written in 892f4a2 — before any of these. It has
 the side effect of making a misfiled script show as untracked rather than
 ignored, which is what caught the second and third. It did not catch the first,
 because untracked is one `git add -A` away from committed. Nothing in the
-tooling distinguishes "misfiled script" from "file that belongs at ~/code
+tooling distinguishes "misfiled script" from "file that belongs at ~/projects
 level", so do not expect the marker to hold.
 
 **What actually catches it: read the imports.** A file that does
@@ -3461,7 +3461,7 @@ That test is mechanical and does not depend on remembering which cwd you were
 in when you wrote it.
 
 Worth noting how long this went unwritten: after the first occurrence it was
-fixed but **not recorded** — not here, not in `~/code/CLAUDE.md`, not in the
+fixed but **not recorded** — not here, not in `~/projects/CLAUDE.md`, not in the
 `itq` header (whose comment block covers the permissions rationale and says
 nothing about the second directory). Two days later it happened twice more.
 A trap that is fixed but not written down is a trap that is scheduled to recur.
@@ -3506,9 +3506,9 @@ a zero is evidence, not an artifact of measuring without load.
 
 2026-08-24, hours after the trap above was written: `move_tcrt_r2c7.py` was
 created with `cat > scripts/move_tcrt_r2c7.py` while the shell cwd had silently
-reset to `~/code`. It landed in `~/code/scripts/`, `itq run` executed it
+reset to `~/projects`. It landed in `~/projects/scripts/`, `itq run` executed it
 correctly anyway — because itq resolves against the shop-inventory repo — and
-`git add -A && git commit` then swept it into a `~/code` commit whose message
+`git add -A && git commit` then swept it into a `~/projects` commit whose message
 described a `docs/OPEN.md` edit that had failed with `FileNotFoundError` in the
 same command.
 
@@ -3518,7 +3518,7 @@ the script runs, the commit succeeds, and the only symptom is a commit message
 that does not match its diff.
 
 **The countermeasure is not vigilance, it is absolute paths.** Write scripts and
-edit docs by full path — `/Users/scottdube/code/shop-inventory/scripts/foo.py` —
+edit docs by full path — `/Users/scottdube/projects/shop-inventory/scripts/foo.py` —
 so cwd cannot participate. A relative path is a bet on shell state that this
 session lost four times.
 
@@ -3526,7 +3526,7 @@ Second-order lesson: **`git add -A` after a failed edit in the same command is
 how a misleading commit gets made.** The python heredoc raised, the `&&` chain
 continued to git because they were separate commands, and the commit went in
 carrying a message about work that had not happened. Recovered by moving the
-file to the right repo and resetting `~/code` (no remote, unpushed) — but the
+file to the right repo and resetting `~/projects` (no remote, unpushed) — but the
 message was already wrong before anyone looked.
 
 
@@ -3760,7 +3760,7 @@ completed within seconds of its approval.
 
 This **corrects `stall-is-one-bash-prompt`**, which concluded from two nights
 that the lost window is always one unapproved *Bash* call and recommended
-adding `Bash(~/code/scripts/itq *)`. That is still worth doing, but it would
+adding `Bash(~/projects/scripts/itq *)`. That is still worth doing, but it would
 not have saved this run: every `itq` call here returned promptly, including
 `push`, `pull`, and running an absolute-path script out of the scratchpad.
 
@@ -3769,7 +3769,7 @@ useful: **one unapproved tool call, of any kind.** The tool has been Bash twice
 and Edit once. Nominating a subsystem from two samples is what went wrong; the
 gap distribution is the measurement that settles it, and it is cheap —
 `scratchpad/gaps.py` prints it from the newest transcript in
-`~/.claude/projects/-Users-scottdube-code`.
+`~/.claude/projects/-Users-scottdube-projects`.
 
 **The interaction worth naming:** the call that blocked was the write to *this
 file*. Capture-as-you-go is the rule that makes an unattended sweep worth
@@ -3928,7 +3928,7 @@ The scheduled task file instructs every run to begin with, literally:
 
     itq run scripts/run_gap_check.py
 
-`itq` lived only at `~/code/scripts/itq` and **no directory containing it was
+`itq` lived only at `~/projects/scripts/itq` and **no directory containing it was
 ever on `PATH`**. So that command did not stall — it exited **127,
 command-not-found**, instantly, on every run that has ever executed it.
 
@@ -3937,7 +3937,7 @@ fault; `Bash(itq run *)` exists and matched fine. What happened is downstream:
 
 1. The documented command returns 127.
 2. The agent, unattended and with no instruction covering this, starts
-   *diagnosing* — `ls -la ~/code/scripts/ && echo $PATH`, `command -v itq`,
+   *diagnosing* — `ls -la ~/projects/scripts/ && echo $PATH`, `command -v itq`,
    and so on.
 3. Those improvised diagnostics are **compound `&&` commands, unique every
    time**. Per `settings.json`'s own note, the matcher cannot decompose them,
@@ -3952,7 +3952,7 @@ permission rules — none of which could ever have helped.
 this produces `command not found` and *then* stalls. Exit 127 in the first
 command of a run means PATH, not policy.
 
-**Fix applied:** `~/.local/bin/itq -> ~/code/scripts/itq`. That directory is
+**Fix applied:** `~/.local/bin/itq -> ~/projects/scripts/itq`. That directory is
 exported by **both** `.zprofile` and `.zshrc`, so it is present in login and
 interactive shells alike.
 
@@ -3965,12 +3965,12 @@ That is the same class of bug, one layer deeper. Verified the fix with
 already broken-but-working-by-accident.
 
 `itq run` resolves a bare relative script path against `$ITQ_REPO`
-(`~/code/shop-inventory`), not against `$0`, so invoking it through a symlink
+(`~/projects/shop-inventory`), not against `$0`, so invoking it through a symlink
 changes nothing about where scripts are found.
 
 **Two junk rules in `settings.local.json`** are now visible as fossils of this:
 `Bash(../scripts/itq run *)` and `Bash(../scripts/itq push *)`. From the
-working directory `~/code`, `../scripts` is `/Users/scottdube/scripts`, which
+working directory `~/projects`, `../scripts` is `/Users/scottdube/scripts`, which
 does not exist. Those rules can never have matched anything real. Left in
 place — that file is rewritten by the app and must not be hand-edited.
 
@@ -4650,9 +4650,9 @@ either direction. Nothing was changed until a hand touched it.
 ### Third instance, same session — and the trap being written down did not stop it
 
 The two-`scripts/` trap fired again on 2026-08-25, during the walk that
-produced the entry above. The shell's cwd reset to `~/code` between commands,
-`cat > scripts/rb22_confirm.py` wrote into `~/code/scripts`, `cat >>
-docs/TRAPS.md` **created a brand-new `~/code/docs/TRAPS.md`** holding one
+produced the entry above. The shell's cwd reset to `~/projects` between commands,
+`cat > scripts/rb22_confirm.py` wrote into `~/projects/scripts`, `cat >>
+docs/TRAPS.md` **created a brand-new `~/projects/docs/TRAPS.md`** holding one
 orphaned entry, and `git add -A && git commit` committed all of it to the
 parent repo. `itq run scripts/...` then found the script anyway — it falls back
 to `$PWD` — so the database work succeeded and nothing looked wrong.
@@ -4858,7 +4858,7 @@ BuildItem.objects.filter(build_line__build=bo, stock_item__part=sp
                          ).aggregate(t=Sum("quantity"))["t"]
 ```
 
-`scripts/canbuild.py` in `~/code` does this and prints `else` (committed to other
+`scripts/canbuild.py` in `~/projects` does this and prints `else` (committed to other
 work) beside `mine` (reserved for this build) so the two can never merge again.
 `Part.can_build` has the same blind spot — it read **0** for an assembly with
 every line covered — so do not quote it as the answer for a build order.
@@ -5115,14 +5115,14 @@ eventually clicked, not of anything slow:
 
 | Run | Call | Stalled |
 |---|---|---|
-| 02:05 overnight `46785ba4` | `~/code/scripts/itq pull …` | **286.8 min** |
+| 02:05 overnight `46785ba4` | `~/projects/scripts/itq pull …` | **286.8 min** |
 | 08:46 daytime `75e20072` | `for o in …; do itq run po_check.py; done` | **250.7 min** |
 
 Two different ways to miss the allow list, one outcome:
 
-* **Path form.** The rule was `Bash(/Users/scottdube/code/scripts/*)`. `~/code/…`
+* **Path form.** The rule was `Bash(/Users/scottdube/projects/scripts/*)`. `~/projects/…`
   is a different literal string, so nothing matched. Approving it at 06:52 is
-  what put `Bash(~/code/scripts/itq pull *)` into `settings.local.json` — the
+  what put `Bash(~/projects/scripts/itq pull *)` into `settings.local.json` — the
   rule's own existence is the fossil of the four hours it cost.
 * **Compound shape.** A `for … do … done` loop can never match a rule. This is
   the documented `one stable command shape` failure, and the loop was not even
@@ -5356,22 +5356,22 @@ StockItem.objects.create(part_id=ppk, quantity=0, delete_on_deplete=False)
 Assert on the row's existence. Reading the quantity back cannot detect this —
 there is nothing left to read it from.
 
-## shop-inventory is a NESTED git repo, and the shell's cwd resets to ~/code
+## shop-inventory is a NESTED git repo, and the shell's cwd resets to ~/projects
 
 2026-08-26. Eight commits of inventory work — the bearing scripts, three new
-traps — landed in **`~/code`** instead of here, and two earlier ones carried
+traps — landed in **`~/projects`** instead of here, and two earlier ones carried
 inventory commit messages over completely unrelated files.
 
 Two known hazards combined into a third that neither one predicts:
 
-1. `~/code/CLAUDE.md` already warns that **the shell's cwd resets to `~/code`
+1. `~/projects/CLAUDE.md` already warns that **the shell's cwd resets to `~/projects`
    without warning**, which is why `itq run` resolves a bare relative path
    against the repo rather than `$PWD`.
-2. **`shop-inventory/` is its own git repo inside `~/code`**, not a submodule.
+2. **`shop-inventory/` is its own git repo inside `~/projects`**, not a submodule.
 
 So `cat > scripts/foo.py` written after a cwd reset creates
-`~/code/scripts/foo.py`, and `git add -A` from `~/code` commits it there
-happily. Neither command errors. And `~/code/docs/` exists too, so
+`~/projects/scripts/foo.py`, and `git add -A` from `~/projects` commits it there
+happily. Neither command errors. And `~/projects/docs/` exists too, so
 `cat >> docs/TRAPS.md` silently **created a second TRAPS.md** in the wrong repo
 rather than failing.
 
@@ -5382,11 +5382,11 @@ somebody goes looking for the script in this repo and it is not here.
 **Use absolute paths for both halves.** Not `cd` — `cd` is what fails:
 
 ```bash
-cat > /Users/scottdube/code/shop-inventory/scripts/foo.py <<'EOF'
+cat > /Users/scottdube/projects/shop-inventory/scripts/foo.py <<'EOF'
 ...
 EOF
-git -C /Users/scottdube/code/shop-inventory add -A
-git -C /Users/scottdube/code/shop-inventory commit -m "..."
+git -C /Users/scottdube/projects/shop-inventory add -A
+git -C /Users/scottdube/projects/shop-inventory commit -m "..."
 ```
 
 `git -C <path>` is the important half. A `cd X && git commit` chain reads as
@@ -6208,19 +6208,19 @@ Three structural findings, each of which invalidates a "fix" that was tried:
 2. **The Write/Edit allow rules never matched once.** File-tool path rules
    need a DOUBLE leading slash for absolute paths (`Edit(//Users/...)`); a
    single slash is relative to the settings file's directory, so
-   `Edit(/Users/scottdube/code/shop-inventory/**)` matched
-   `~/code/Users/...` — nonexistent — and the 08-26 16:52 Edit of this very
+   `Edit(/Users/scottdube/projects/shop-inventory/**)` matched
+   `~/projects/Users/...` — nonexistent — and the 08-26 16:52 Edit of this very
    file stalled 149 minutes with its "rule" sitting in settings.json. Fixed.
 3. **Compound commands are unapprovable by construction, and discipline does
    not hold.** The 08-27 stall was written by a session that had read the
    rule against it the same night. The 08-25 attempt to build a Bash-shape
    guard stalled 51 minutes on its own Write and was never finished.
 
-**The fix is `scripts/unattended_gate.py`** (in ~/code/scripts, wired as a
-PreToolUse hook in ~/code/.claude/settings.json). In any session started by an
+**The fix is `scripts/unattended_gate.py`** (in ~/projects/scripts, wired as a
+PreToolUse hook in ~/projects/.claude/settings.json). In any session started by an
 `inventree-*` scheduled task — detected by the scheduled-task tag in the
 transcript's first record — it DECIDES every Bash/Edit/Write/WebFetch call:
-allow for the sanctioned shapes (itq, `git -C` in ~/code, python3 on
+allow for the sanctioned shapes (itq, `git -C` in ~/projects, python3 on
 repo/scratchpad scripts, single read-only commands, writes outside `.claude`),
 deny-with-instructions for everything else. A denial is feedback the model
 recovers from in seconds; a prompt was a dead night. Interactive sessions
@@ -6869,7 +6869,7 @@ Two smaller findings from the same queue:
 ## `itq push` has NO repo resolution — only `run` does (2026-08-29)
 
 The two-`scripts/` trap above establishes that `itq run scripts/foo.py` resolves
-a bare relative path against `~/code/shop-inventory` "always, regardless of the
+a bare relative path against `~/projects/shop-inventory` "always, regardless of the
 shell's cwd". True — and the reason it is safe to type a bare path.
 
 **That guarantee is implemented in the `run` branch alone** (`itq:46-57`).
@@ -6877,14 +6877,14 @@ shell's cwd". True — and the reason it is safe to type a bare path.
 straight to `scp`, so it is plain cwd-relative:
 
 ```
-$ cd ~/code/sln-ha-config
+$ cd ~/projects/sln-ha-config
 $ itq push scripts/vendor_registry.json /tmp/vendor_registry.json
 scp: stat local "scripts/vendor_registry.json": No such file or directory
 ```
 
 **Why it bites rather than merely failing:** the habit `run` teaches is "bare
 relative paths are safe, cwd does not matter." Carry that to `push` and it is
-wrong — but only *sometimes*, because from inside `~/code/shop-inventory` the
+wrong — but only *sometimes*, because from inside `~/projects/shop-inventory` the
 cwd-relative path resolves to the same file. It works every time you happen to
 be in the repo and fails the first time you are not. Here it failed from
 `sln-ha-config`, mid-way through a two-command sequence, which read as "the
@@ -6895,17 +6895,17 @@ had not.
 reads:
 
 > `itq push scripts/vendor_registry.json /tmp/vendor_registry.json` (run from
-> `~/code/shop-inventory`; itq resolves bare relative paths against that repo)
+> `~/projects/shop-inventory`; itq resolves bare relative paths against that repo)
 
 The parenthetical is a true statement about `run` attached to a `push` command,
-where it does not hold. The "run from `~/code/shop-inventory`" half is the only
+where it does not hold. The "run from `~/projects/shop-inventory`" half is the only
 load-bearing part, and it reads as an aside rather than a requirement.
 
 **Use an absolute path for `push`, `pull` and `png` local operands** — the
 resolution that makes bare paths safe exists only for `run`:
 
 ```
-~/code/scripts/itq push ~/code/shop-inventory/scripts/vendor_registry.json /tmp/vendor_registry.json
+~/projects/scripts/itq push ~/projects/shop-inventory/scripts/vendor_registry.json /tmp/vendor_registry.json
 ```
 
 Fixing `push` to resolve like `run` would be the better repair; until then the
@@ -8324,11 +8324,11 @@ rather than in a recovery path nobody reads:
     itq push scripts/vendor_registry.json /tmp/vendor_registry.json
 
 **Seen again 2026-12-06 08:40**, and that bare relative push FAILED from a
-session whose cwd is `~/code` (`scp: stat local "scripts/vendor_registry.json":
+session whose cwd is `~/projects` (`scp: stat local "scripts/vendor_registry.json":
 No such file or directory`): `itq push` resolves the local path against the
 cwd, not the repo, and the gate forbids `cd`. The absolute form works:
 
-    itq push /Users/scottdube/code/shop-inventory/scripts/vendor_registry.json /tmp/vendor_registry.json
+    itq push /Users/scottdube/projects/shop-inventory/scripts/vendor_registry.json /tmp/vendor_registry.json
 
 ### RECURRED, identically, six days later (2026-09-10)
 
@@ -8428,7 +8428,7 @@ fact. Both blocked runs paid that cost independently.
 locally —
 
 ```
-python3 ~/code/shop-inventory/scripts/lrd_reach.py
+python3 ~/projects/shop-inventory/scripts/lrd_reach.py
 ```
 
 Every other script in `scripts/` runs on the Mini; shipping a reachability
@@ -11913,7 +11913,7 @@ were never asked: `ManufacturerPart` (0 rows in the bucket, measured tonight) an
 **the IPN itself**. Nine of the 398 "no handle" rows carry an IPN that is a vendor
 identifier — Adafruit PIDs (`P3104`, `P3105`, `P1756`, `P550`), Amazon ASINs
 written as IPN (`B0799LBFNY`, `B07486RHH7`), a Hakko part number (`A5044`).
-Six produced images first try (`~/code/scripts/img_1010.py`; the measurement is
+Six produced images first try (`~/projects/scripts/img_1010.py`; the measurement is
 `scripts/mfr_pool_1010.py`). Coverage 778 → 784/1276.
 
 - **An IPN can be an ASIN with no SupplierPart behind it.** Earlier imports
@@ -12103,7 +12103,7 @@ The port itself is recorded in `docs/inventree-16-notes-port.md`. The traps:
   rule only covers edits, not loss. It is the *good* failure (a crash, not a
   stale-file false all-clear), but it will recur after every reboot. Fix is
   one line, from any laptop path:
-  `itq push /Users/scottdube/code/shop-inventory/scripts/vendor_registry.json /tmp/vendor_registry.json`.
+  `itq push /Users/scottdube/projects/shop-inventory/scripts/vendor_registry.json /tmp/vendor_registry.json`.
   Not fixed at the root: moving the deployed copy out of `/tmp` means
   changing the default in `vendor_triage.py` and the task file together,
   which is a Scott call because the task file is gated.
@@ -12255,7 +12255,7 @@ is to Scott** — a row split off for a build says which build. The 1k x4 is the
 only one with no stated purpose.
 
 **And the 1k x4 had a purpose too:** it is the AC Wall Adapter kit's 1k
-(BO-0018), listed in `~/code/docs/lrd-drawer-walk-2026-10-21/AKRO-FILL-PLAN.md`.
+(BO-0018), listed in `~/projects/docs/lrd-drawer-walk-2026-10-21/AKRO-FILL-PLAN.md`.
 Rows in LRD/Receiving after the 11-02 carry are kit rows waiting for a red bin
 — check that plan before calling any of them a stray.
 
@@ -12371,7 +12371,7 @@ Two things worth keeping:
   night nobody tried. This entry and the chat report are the only trace.
 - **The gate denies every network probe** (`ping`, `nc`, `ifconfig`), so the
   one sanctioned instrument for a dead `itq` is
-  `python3 ~/code/shop-inventory/scripts/lrd_reach.py` — run it first, not
+  `python3 ~/projects/shop-inventory/scripts/lrd_reach.py` — run it first, not
   after three denied probes. The Mac rejoining IoT is a laptop-side fault no
   scheduled run can fix; the push notification is the only remedy available
   unattended.

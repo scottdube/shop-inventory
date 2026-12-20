@@ -6,7 +6,7 @@ go and none of them measured the gap distribution. Prints every gap over 60s.
 """
 import json, glob, os, datetime
 
-d = os.path.expanduser("~/.claude/projects/-Users-scottdube-code")
+d = os.path.expanduser("~/.claude/projects/-Users-scottdube-projects")
 files = sorted(glob.glob(os.path.join(d, "*.jsonl")), key=os.path.getmtime)
 if not files:
     raise SystemExit("no transcripts")

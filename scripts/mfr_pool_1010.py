@@ -5,7 +5,7 @@ place a vendor handle can live - ManufacturerPart (MPN + manufacturer link) -
 and then the fourth: an IPN that is itself a vendor identifier (Adafruit PID,
 Amazon ASIN, maker part number). Found 0 ManufacturerPart rows and 9 IPN rows
 on 2026-10-10; 6 of the 9 produced images (img_1010.py). Read-only.
-Run from ~/code: scripts/itq run scripts/mfr_pool_1010.py"""
+Run from ~/projects: scripts/itq run scripts/mfr_pool_1010.py"""
 import os
 import sys
 from collections import defaultdict

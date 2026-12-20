@@ -2,7 +2,7 @@
 
 Scott, 2026-11-04, asked whether the other kits went into their marked bins on
 11-03 like the G1000: "Yes, all of them". Bins and rows are the 11-02 list in
-~/code/docs/lrd-drawer-walk-2026-10-21/AKRO-FILL-PLAN.md. default_location is
+~/projects/docs/lrd-drawer-walk-2026-10-21/AKRO-FILL-PLAN.md. default_location is
 not touched (a project bin is never a spare's home).
 
     itq run scripts/lrd_kits_to_red_bins.py [--commit]
