@@ -12593,3 +12593,15 @@ nothing; the new one capped at 15 hits and changed the output shape). Caught on
 the commit's `28 deletions`, restored byte-for-byte in the next commit. **Before
 writing any helper under `scripts/`, `ls` for its name.** To search the journal
 too, `grep` it via a separate script; do not widen this one.
+
+## Project scripts for family gifts wrote a child's name into this PUBLIC repo (2026-12-20)
+**Symptom:** the Tonie Rocket scripts (`tonie_rocket_project.py`, `tonie_rocket_note_1210.py`,
+`kw_write_1210.py`, 12-09/12-10) named Scott's grandson in docstrings, DESC/NOTES, the part
+NAME, a build title and a keyword list. Found 12-20 by a parts lookup, not a review.
+**Cause:** scripts that write InvenTree notes copy the note text verbatim, and the note was
+written for the private DB. The tonie-rocket repo's own no-name rule never reached this one.
+**Fix:** current files say "my grandson"; the live part #1555 (private DB) keeps its name, so
+`tonie_rocket_project.py` must not be re-run (NAME no longer matches). History still carries the
+name in 4 pushed commits (12-09 to 12-20) until Scott approves a filter-repo rewrite.
+**Rule:** text bound for the private DB stays in the DB; a script in this repo carries a
+placeholder for any person's name, never the name.

@@ -1,8 +1,8 @@
 """Tonie Rocket Shelf project: assembly Part + BOM + Build order, claim what's on hand.
 
-Designed 2026-12-09 for Parker (Scott's grandson, 3½). Spec:
+Designed 2026-12-09 for Scott's grandson (3½). Spec:
 ~/projects/tonie-rocket/docs/specs/2026-12-09-tonie-rocket-design.md. Built at SLN, lives
-at Parker's house, so it must run on its own (no Wi-Fi/HA).
+at my grandson's house, so it must run on its own (no Wi-Fi/HA).
 
 Only parts that already exist go in the BOM. Items never bought (arcade button, slide
 switch, edge trim, paint, PETG, USB-C jack/adapter) are listed in the notes instead of
@@ -30,10 +30,13 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--commit", action="store_true")
 a = ap.parse_args()
 
-NAME = "Tonie Rocket Shelf (Parker)"
-DESC = ("Flat steel rocket wall shelf for Parker's Toniebox + ~20 Tonies, printed launch "
+# One-shot: ran 2026-12-09 and made part #1555. The live part name carries the grandson's
+# name, kept out of this PUBLIC repo, so NAME no longer matches it: do not re-run (it would
+# make a duplicate part); edit #1555 instead.
+NAME = "Tonie Rocket Shelf"
+DESC = ("Flat steel rocket wall shelf for my grandson's Toniebox + ~20 Tonies, printed launch "
         "deck with LAUNCH button, lit printed flame with sound. Self-contained, no Wi-Fi.")
-NOTES = """**Designed 2026-12-09, not started.** Spec: `~/projects/tonie-rocket/docs/specs/2026-12-09-tonie-rocket-design.md`. For Parker (grandson, 3½); built at SLN, lives at his house: **no Wi-Fi / HA**, firmware flashed once.
+NOTES = """**Designed 2026-12-09, not started.** Spec: `~/projects/tonie-rocket/docs/specs/2026-12-09-tonie-rocket-design.md`. For my grandson (3½); built at SLN, lives at his house: **no Wi-Fi / HA**, firmware flashed once.
 
 **Build:** plasma-cut 14 ga silhouette, 16 ga brake-formed shelves plug-welded through ~4 mm holes from the back; printed deck housing (electronics, button, speaker, Off/Quiet/Loud switch underneath) on a welded steel shelf; translucent PETG flame with ~20 WS2812B. Painted (2K aerosol), not powder coat.
 
@@ -113,7 +116,7 @@ with transaction.atomic():
     build = Build.objects.filter(part=asm).first()
     if not build:
         build = Build.objects.create(part=asm, quantity=1, reference=f"BO-{nxt:04d}",
-                                     title="Tonie rocket shelf for Parker", issued_by=user)
+                                     title="Tonie rocket shelf for my grandson", issued_by=user)
     if not BuildLine.objects.filter(build=build).exists():
         build.create_build_line_items()
     for bom, sub, need, row in lines:

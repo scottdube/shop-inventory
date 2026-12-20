@@ -28,7 +28,7 @@ LIMIT = 250
 
 KW = {
     1555: ("Tonie Rocket",
-           "Toniebox, Tonies, Tonie shelf, rocket shelf, wall shelf, Parker, "
+           "Toniebox, Tonies, Tonie shelf, rocket shelf, wall shelf, "
            "grandson, kids, plasma cut, steel, launch button, flame light, "
            "sound, gift, display shelf"),
 }
