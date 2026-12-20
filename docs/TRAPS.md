@@ -12585,3 +12585,11 @@ to Receive first. **Any new action from the Pending tab must render into the
 Pending tab, or switch tabs first.** Second gap found the same time: an overdue
 order had no way out but receiving. Fixed with still-coming / never-arrived, see
 `docs/binscan.md` "Overdue cards".
+
+## `scripts/queue_grep.py` already exists: check before writing a "new" helper (2026-12-20)
+The 12:40 daytime sweep wrote a fresh `queue_grep.py` to check whether two
+senders were already queued, and the Write overwrote the existing one (it caps
+nothing; the new one capped at 15 hits and changed the output shape). Caught on
+the commit's `28 deletions`, restored byte-for-byte in the next commit. **Before
+writing any helper under `scripts/`, `ls` for its name.** To search the journal
+too, `grep` it via a separate script; do not widen this one.
