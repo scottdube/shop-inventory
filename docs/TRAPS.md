@@ -12602,6 +12602,7 @@ NAME, a build title and a keyword list. Found 12-20 by a parts lookup, not a rev
 written for the private DB. The tonie-rocket repo's own no-name rule never reached this one.
 **Fix:** current files say "my grandson"; the live part #1555 (private DB) keeps its name, so
 `tonie_rocket_project.py` must not be re-run (NAME no longer matches). History still carries the
-name in 4 pushed commits (12-09 to 12-20) until Scott approves a filter-repo rewrite.
+name in 4 pushed commits (12-09 to 12-20); Scott decided 2026-12-20 to leave history as is
+(no filter-repo, no force-push).
 **Rule:** text bound for the private DB stays in the DB; a script in this repo carries a
 placeholder for any person's name, never the name.
