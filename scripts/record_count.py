@@ -28,17 +28,24 @@ happened here; see docs/TRAPS.md.
 import argparse
 import datetime
 import os
+import re
 import sys
 
 import django
+from django.db import transaction
 
 sys.path.insert(0, os.getcwd())
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "InvenTree.settings")
 django.setup()
 
+from django.contrib.auth import get_user_model  # noqa: E402
+from plugins.notes_compat import (  # noqa: E402
+    _write_16_html, filter_notes, note_html, note_prepend, note_text)
 from stock.models import StockItem  # noqa: E402
 
 MARK = "[ESTIMATE]"
+# On 1.6 a note is HTML, so the importer's boilerplate is a <p> block.
+MARK_BLOCK = re.compile(r"<p[^>]*>\s*" + re.escape(MARK) + r".*?</p>\s*", re.S)
 
 ap = argparse.ArgumentParser()
 ap.add_argument("stock_pk", type=int)
@@ -48,38 +55,42 @@ ap.add_argument("--date", default=None, help="count date, default today")
 a = ap.parse_args()
 
 si = StockItem.objects.get(pk=a.stock_pk)
+user = get_user_model().objects.filter(is_superuser=True).order_by("pk").first()
 when = datetime.date.fromisoformat(a.date) if a.date else datetime.date.today()
 before = float(si.quantity)
 
 # Keep every paragraph EXCEPT the importer's estimate boilerplate. The rest is
 # real history - provenance, prices, earlier corrections - and deleting it to
 # clear a marker would trade one wrong record for a poorer one.
-kept = [p for p in (si.notes or "").split("\n\n") if not p.strip().startswith(MARK)]
-had_marker = len(kept) != len((si.notes or "").split("\n\n"))
+html = note_html(si)
+kept = MARK_BLOCK.sub("", html)
+had_marker = kept != html
 
 head = (f"COUNTED {when}: {a.quantity:g}"
         + (f", was {before:g} on record" if before != a.quantity else "")
         + ". A real count.")
 if had_marker:
-    head += (f"\n\nThe {MARK} marker was REMOVED because somebody counted this. A "
+    head += (f"\n\nThe estimate marker was REMOVED because somebody counted this. A "
              f"counted figure carries a stocktake date and a reasoned guess does not; "
              f"both together is the contradiction the dashboard flags.")
 if a.note:
     head += f"\n\n{a.note}"
 
-si.quantity = a.quantity
-si.stocktake_date = when
-si.notes = "\n\n".join([head] + kept)
-si.save()
-si.refresh_from_db()
-
-assert float(si.quantity) == a.quantity, "quantity did not stick"
-assert si.stocktake_date == when, "stocktake date did not stick"
-assert not si.notes.startswith(MARK), "marker still leading the notes"
+with transaction.atomic():
+    # stocktake() rather than setting quantity: it leaves a tracking entry.
+    si.stocktake(a.quantity, user, notes=head.split("\n\n")[0])
+    StockItem.objects.filter(pk=si.pk).update(stocktake_date=when)
+    if had_marker:
+        _write_16_html(si, kept, user)
+    note_prepend(si, head, user)
+    si = StockItem.objects.get(pk=a.stock_pk)
+    assert float(si.quantity) == a.quantity, "quantity did not stick"
+    assert si.stocktake_date == when, "stocktake date did not stick"
+    assert not note_text(si).startswith(MARK), "marker still leading the notes"
 print(f"#{si.pk} {si.part.name[:48]}")
 print(f"  {before:g} -> {float(si.quantity):g}   stocktake {si.stocktake_date}"
       f"   marker {'removed' if had_marker else 'was not present'}")
 
-left = StockItem.objects.filter(notes__startswith=MARK,
-                                stocktake_date__isnull=False).count()
+left = filter_notes(StockItem.objects.filter(stocktake_date__isnull=False),
+                    prefix=MARK).count()
 print(f"  self-contradicting rows in the whole install: {left}")

@@ -12221,7 +12221,8 @@ digests, unnoticed, because launchd only kept the exit code. **Do not translate 
 `content__startswith`.** Content is HTML (`<p>[ESTIMATE]`), so it raises nothing and finds 3 rows of
 335. Use `filter_notes(qs, prefix="[ESTIMATE]")` from `plugins/notes_compat.py`. Still on the old
 filter, by hand only, so they will crash when next run: `estimate_audit.py`, `health_stats.py`,
-`record_count.py`, `receive_backlog.py`, `mcmaster_import.py`, `import_gap.py`.
+`receive_backlog.py`, `mcmaster_import.py`, `import_gap.py`. (`record_count.py` ported 2026-12-22
+after it crashed on a live count; it now goes through `stocktake()`, so a count leaves a history entry.)
 
 It bit `swap_meet_diodes_1102.py` halfway: the new part had already saved
 when the stock row raised. The rerun reuses the part rather than making a
