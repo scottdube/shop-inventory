@@ -737,3 +737,8 @@ pins — and the first render printed `30 pcs` on a bag holding 15, the one numb
 the label is for. The `.qty` line now reads `metadata.florida.qty` when present.
 Templates are installed with `scripts/install_label_tpl.py <pk> <file>` (backs up
 the live file, re-reads the write); before that there was no installer at all.
+
+**Split the travelling half into its own stock row BEFORE printing its label
+(2026-12-22).** The QR encodes the row's pk, and a partial `move()` later gives the
+bag a new pk, so its label would point at the half that stayed home. `splitStock()`
+copies metadata and tags, so take the `florida` earmark off whichever half stays.
