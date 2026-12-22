@@ -43,8 +43,9 @@ from amazon_export import OUT_DIR, PERSONAL_WORDS, REPO, SITE_BY_STATE, known, l
 PRICE_BASIS = None   # "unit" or "line" once a quantity>1 business order has been measured
 ORDER_RE = re.compile(r"Order #\s*\n\s*(\d{3}-\d{7}-\d{7})")
 SHIPTO_RE = re.compile(r"^.+? - ([A-Z .'-]+), ([A-Z]{2}) - On behalf of .+$", re.M)
-ITEM_RE = re.compile(r"^\* (.+?)\n\s+Quantity: (\d+)\n\s+([\d,]+\.\d{2}) USD", re.M | re.S)
-TOTAL_RE = re.compile(r"Grand Total:\s*\n\s*([\d,]+\.\d{2}) USD")
+# The plain text drops trailing zeros: $3.30 is "3.3 USD" (measured 2026-12-22), so cents are optional.
+ITEM_RE = re.compile(r"^\* (.+?)\n\s+Quantity: (\d+)\n\s+([\d,]+(?:\.\d{1,2})?) USD", re.M | re.S)
+TOTAL_RE = re.compile(r"Grand Total:\s*\n\s*([\d,]+(?:\.\d{1,2})?) USD")
 ASIN_LINK = re.compile(r"/dp/(B0[0-9A-Z]{8}|\d{9}[\dX])\?ref_=[^&\"]*_t_fed_asin_title")
 
 

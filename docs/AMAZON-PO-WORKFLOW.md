@@ -121,7 +121,10 @@ FULL_CONTENT JSON (the connector saves the ~120 KB result to a file) and writes
 the same decisions file `amazon_po_create.py` already executes, with
 `"source"` naming the email so the PO note says where the prices came from.
 A line with quantity > 1 goes in unpriced (`price_null_ok`) until the price
-basis is measured; then set `PRICE_BASIS` in the script. First PO from it:
+basis is measured; then set `PRICE_BASIS` in the script. **The plain text drops
+trailing zeros** ($3.30 prints as `3.3 USD`, order 113-3457531-9211427,
+2026-12-22): the parser demanded two decimals and skipped that order with "no
+item lines found (layout changed?)"; cents are now optional. First PO from it:
 **PO-0331** (UV curing lamp, part #1567, sp #944, $28.49). Both sweep tasks
 (`inventree-overnight-enrich`, `inventree-daytime-sweep`) now run it for
 `"On behalf of"` confirmations instead of holding a rider; in a scheduled run
