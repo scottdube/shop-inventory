@@ -12215,6 +12215,14 @@ They predate the upgrade and will crash if rerun. Fix each one when it is next
 needed; rewriting them blind isn't worth it. The `[ESTIMATE]` marker now lives at
 the start of the primary Note's `content`.
 
+**The weekly digest was missed by the port too (found and fixed 2026-12-22).** `scripts/digest.py`
+filtered on `notes__startswith` and died with `FieldError` every Saturday from 10-24 to 12-19: nine
+digests, unnoticed, because launchd only kept the exit code. **Do not translate that filter to
+`content__startswith`.** Content is HTML (`<p>[ESTIMATE]`), so it raises nothing and finds 3 rows of
+335. Use `filter_notes(qs, prefix="[ESTIMATE]")` from `plugins/notes_compat.py`. Still on the old
+filter, by hand only, so they will crash when next run: `estimate_audit.py`, `health_stats.py`,
+`record_count.py`, `receive_backlog.py`, `mcmaster_import.py`, `import_gap.py`.
+
 It bit `swap_meet_diodes_1102.py` halfway: the new part had already saved
 when the stock row raised. The rerun reuses the part rather than making a
 second one. Scripts that create a part and then stock should be able to rerun

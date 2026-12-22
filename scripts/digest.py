@@ -42,6 +42,7 @@ django.setup()
 from build.models import Build  # noqa: E402
 from order.models import PurchaseOrder  # noqa: E402
 from part.models import Part  # noqa: E402
+from plugins.notes_compat import filter_notes  # noqa: E402
 from stock.models import StockItem, StockLocation  # noqa: E402
 
 ap = argparse.ArgumentParser()
@@ -154,9 +155,12 @@ if loc:
 
 # ---------------- standing checks ------------------------------------------
 orph = StockItem.objects.filter(location__isnull=True, belongs_to__isnull=True).count()
-est = StockItem.objects.filter(notes__startswith="[ESTIMATE]").count()
-contra = StockItem.objects.filter(notes__startswith="[ESTIMATE]",
-                                  stocktake_date__isnull=False).count()
+# Notes are common.Note rows holding HTML since InvenTree 1.6, so the marker is
+# stored as "<p>[ESTIMATE]". filter_notes knows that; a plain startswith on the
+# note's content does not crash, it finds 3 of 335 (measured 2026-12-22).
+estimated = filter_notes(StockItem.objects.all(), prefix="[ESTIMATE]")
+est = estimated.count()
+contra = estimated.filter(stocktake_date__isnull=False).count()
 rows_check = [
     ("rows with no location at all", orph, orph > 0, "orphan_stock.py"),
     ("rows never counted", total_unc, False, ""),
