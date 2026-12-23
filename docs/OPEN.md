@@ -99,8 +99,8 @@ these wait. They are not to be asked about from Florida.
   the same way (`scripts/seed_allecin_lrd.py`, retargeted). If not, remove the
   "owned at two sites" line on parts #1 and #6.
   **2026-12-23:** a NEW electrolytic kit (PO-0337) was received at SLN and exploded
-  (`scripts/explode_allecin_sln.py`, loc 870, in SLN/Receiving until its drawer is
-  known). So #6 is now truly at both sites; only an OLDER SLN copy, and the
+  (`scripts/explode_allecin_sln.py`, loc 870, filed in L2-D4/Kits the same day,
+  Scott). So #6 is now truly at both sites; only an OLDER SLN copy, and the
   resistor kit, are still unseen.
 
 ## The dead QL-810W has to be de-modified before it ships back — by Nov 19
